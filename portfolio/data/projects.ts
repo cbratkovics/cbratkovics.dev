@@ -9,7 +9,7 @@ export const identity = {
   supportingExpertise: "Applied Data Science & AI",
   description: "Analytics Engineer building reliable data models, trusted metrics, and automated workflows with SQL, dbt, Snowflake, and Python, with applied data science and AI depth.",
   summary:
-    "I build Snowflake/dbt data models, production pipelines, and business-facing data products. My work combines source reconciliation, business-rule validation, and applied data science to turn fragmented data into reliable reporting and decision support."
+    "I built the Snowflake and dbt models behind production revenue reporting across five advertising platforms. I work with business teams to define metrics, reconcile discrepancies and decide when a report is ready to replace its predecessor."
 } as const;
 
 export interface DecisionNarrative {
@@ -61,6 +61,8 @@ export interface Project {
   liveUrl?: string;
   liveLabel?: string;
   evidence?: { label: string; url: string }[];
+  focus?: string;
+  proof?: { label: string; url: string; lead?: boolean };
   primaryAction?: { label: string; url: string; prompt?: string };
   secondaryAction?: { label: string; url: string };
   narrative: DecisionNarrative;
@@ -152,6 +154,7 @@ const entityResolutionCitations: ArtifactCitation[] = [
   entityResolutionArtifact("overconfident", "artifacts/eval_learned_v1.json", "metrics.calibration.decision_level.ece"),
   entityResolutionArtifact("five keys", "artifacts/blocking_report.json", "keys"), // five entries
   entityResolutionArtifact("Three methods", "artifacts/manifest.json", "methods"), // exact_v1, rules_v1, learned_v1
+  entityResolutionArtifact("76%", "artifacts/eval_learned_v1.json", "metrics.ambiguity_rule.review_queue"), // 1 - 6,016 / 25,076
   entityResolutionArtifact("about a quarter", "artifacts/eval_learned_v1.json", "metrics.ambiguity_rule.review_queue"), // 6,016 / 25,076 = 0.24
   entityResolutionArtifact("0.2.0", "artifacts/manifest.json", "feature_version"),
   entityResolutionArtifact("One-to-many links", "artifacts/truth_audit.json", "in_sample.one_to_many_a") // 465; one_to_many_b = 792
@@ -173,9 +176,11 @@ export const decisionLabs = {
 export const projects: Project[] = [
   {
     id: "ev-charging-unified-schema", title: "EV Charging Data: Unified Schema",
-    summary: "Unified three public charging datasets in a bronze/silver/gold dbt warehouse on DuckDB, with explicit grains, source contracts, reason-coded quarantine, timestamp validation, and reconciled incremental loads.",
-    detail: "Built to make every published number traceable from raw files through the reporting layer. This independent project uses public data; as of v0.1.0, it lands 440,575 rows, accepts 357,606 as sessions, and retains 82,969 quarantined rows with explicit reasons.",
-    inspect: "Inspect the source contracts, bronze-to-gold lineage, quarantine, reconciliation, claim artifacts, and the bounded findings and recommendations.",
+    focus: "Source integration & data quality",
+    proof: { label: "See replacement tests", url: "https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/aca13913777a06894c30b594ad3af4bf0b9168e2/tests/test_dbt_gold.py" },
+    summary: "I reconciled 440,575 rows from three sources in dbt and DuckDB. Tests matched a full rebuild even when a source lost every accepted session.",
+    detail: "The v0.1.0 build accepted 357,606 sessions and quarantined 82,969 rows with recorded reasons. File hashes and accepted row counts identify changed sources. The pipeline removes stale facts even when no replacement rows survive validation. A failed download preserves the last usable delivery.",
+    inspect: "Compare an incremental run with a full rebuild after corrections, source retirement or complete row rejection.",
     tech: ["dbt", "DuckDB", "SQL", "Python", "Data Quality", "Reconciliation"],
     githubUrl: "https://github.com/cbratkovics/ev-charging-data-unified-schema",
     primaryAction: decisionLabs.evCharging,
@@ -183,23 +188,27 @@ export const projects: Project[] = [
     narrative: {
       decisionContext: "How can incompatible public charging feeds support defensible, reproducible utilization decisions?",
       findingBasis: "Measured evaluation",
-      finding: "In Boulder, 45.1% of connected time is idle after charging, but only up to 12.4% is idle while every inferred port is occupied.",
+      finding: "In Boulder, 45.1% of connected time was idle after charging. At most 12.4% of connected time was idle while all inferred ports were occupied.",
       whyItMatters: "Idle time at full inferred occupancy is an upper bound of 12.4% of Boulder connected time. It does not measure waiting demand, recovered revenue, or the effect of an idle fee.",
-      recommendation: "Quote the smaller figure as ‘up to.’ Use it only to prioritize investigation at multi-port stations in the late-morning-to-mid-afternoon hours, and validate port inventory and collect queue evidence before claiming constrained demand or choosing an intervention.",
+      recommendation: "Verify port counts and look for queues before considering an idle fee.",
       recommendationStatus: "Evidence-based interpretation",
-      validation: "Contracts, unit tests, raw-to-gold reconciliation, deterministic rebuild checks, and committed claim artifacts keep the published numbers inspectable.",
+      validation: "Tests matched incremental results to full rebuilds, including when an entire source disappeared. Independent builds check deterministic output. Monthly reports separate source failures from deployment status.",
       limitations: "No source publishes station port counts. Inferred port counts are lower bounds, so published utilization is an upper bound. Utilization figures are within-source only; the sources differ in operator, place, and period and are not compared. All figures are scoped to v0.1.0."
     },
     evidence: [
+      { label: "Row reconciliation", url: "https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/aca13913777a06894c30b594ad3af4bf0b9168e2/artifacts/silver/silver-20260920T194003Z.json" },
+      { label: "Monthly refreshes", url: "https://github.com/cbratkovics/ev-charging-data-unified-schema/actions/workflows/full-build.yml" },
       { label: "dbt docs and lineage", url: "https://cbratkovics.github.io/ev-charging-data-unified-schema/" },
       { label: "Findings", url: "https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/main/docs/FINDINGS.md" }
     ], featured: true
   },
   {
     id: "entity-resolution", title: "Entity Resolution: Rules vs. Calibrated Classifier",
-    summary: "Built Python record linkage for 482K sampled MusicBrainz release groups against Discogs, with multi-key blocking and dbt/DuckDB marts reconciling match quality, coverage, and review queues to committed artifacts.",
+    focus: "Data quality & governance",
+    proof: { label: "Adjudicate a disagreement", url: "https://cbratkovics.github.io/entity-resolution/lab/#/adjudicate" },
+    summary: "I evaluated matches for 482,514 MusicBrainz release groups against Discogs and built a review workflow to resolve disagreements and reopen links.",
     detail: "482,514 sampled MusicBrainz album release groups against all Discogs masters, with 241,752 in-scope truth pairs from MusicBrainz’s own Discogs links. Multi-key blocking retains 96.2% of truth pairs after a per-record cap of 200, leaving 7.6M candidate pairs. Three methods share one normaliser: an exact-match rule, a weighted-score rules baseline, and one scikit-learn classifier calibrated on a held-out fold. A dbt bronze/silver/gold warehouse on DuckDB carries the mapping; a CI number checker fails the build when any cited figure lacks a matching artifact key.",
-    inspect: "The blocking report (pair completeness before and after the per-record cap), the per-method evaluation artifacts, the tier semantics, the committed test-fold mapping table, the five decision records, and the number checker that verifies every cited figure.",
+    inspect: "Try the simulated disagreement. Approve a link, reopen it and check that it leaves the export while its history remains.",
     tech: ["Python", "scikit-learn", "dbt", "DuckDB", "Record linkage", "Calibration"],
     githubUrl: "https://github.com/cbratkovics/entity-resolution",
     primaryAction: decisionLabs.entityResolution,
@@ -207,14 +216,15 @@ export const projects: Project[] = [
     narrative: {
       decisionContext: "When does a learned matcher earn its place over a well-designed rules baseline?",
       findingBasis: "Measured evaluation",
-      finding: "On the labelled test fold, weighted rules reached 0.962 F1. The isotonic-calibrated classifier raised auto-accept precision from 0.9946 to 0.9993 and cut the review queue from 25,076 to 6,016 records, at lower recall (0.850 vs. 0.931).",
-      whyItMatters: "The learned model’s contribution was calibration and a smaller review queue, not higher accuracy. Unlinked records are unlabelled, so coverage is never reported as accuracy.",
-      recommendation: "Keep the rules baseline as the reference. Adopt the classifier where reviewer time is the binding cost and lower recall is acceptable, and report unverified accepts separately from every accuracy figure.",
+      finding: "At different thresholds, the classifier queued 76% fewer records than rules across the test fold (6,016 vs. 25,076). Recall on labelled records fell from 0.931 to 0.850.",
+      whyItMatters: "On the labelled test fold, rules scored 0.962 F1. Auto-accept precision rose from 0.9946 to 0.9993 with the classifier. Unlinked records are unlabelled, so coverage is never reported as accuracy.",
+      recommendation: "Keep rules when missed links are costly. Consider the classifier when review capacity is limited.",
       recommendationStatus: "Evidence-based interpretation",
-      validation: "Folds are split by MusicBrainz record, calibration uses its own fold, and a too-good-to-be-true audit was run before the results were accepted. Committed artifacts pass a reproducibility check.",
-      limitations: "The full build is owner-run; its ~13.8 GiB data peak does not fit a hosted runner, so CI verifies committed artifacts only. The methods use different tier thresholds, so recall and coverage differ. The learned model’s decision-level calibration remains overconfident. 4,501 rules accepts on unlabelled records are excluded from every accuracy figure. All figures scoped to v0.1.0."
+      validation: "The browser checks scenario, snapshot, evidence and review history. Reviewer aliases are self-reported. Rulings stay separate from benchmark labels and measured outcomes.",
+      limitations: "The full build is owner-run; its ~13.8 GiB data peak does not fit a hosted runner, so CI verifies committed artifacts only. The methods use different tier thresholds, so recall and coverage differ. The learned model’s decision-level calibration remains overconfident. The 4,501 unverified accepts from rules are excluded from every accuracy figure. All figures scoped to v0.1.0."
     },
     evidence: [
+      { label: "Review workflow", url: "https://github.com/cbratkovics/entity-resolution/blob/main/docs/ADJUDICATION.md" },
       { label: "Results site", url: "https://cbratkovics.github.io/entity-resolution/" },
       { label: "Findings", url: "https://github.com/cbratkovics/entity-resolution/blob/main/docs/FINDINGS.md" },
       { label: "Methods card", url: "https://github.com/cbratkovics/entity-resolution/blob/main/docs/METHODS_CARD.md" }
@@ -223,22 +233,27 @@ export const projects: Project[] = [
   },
   {
     id: "fantasy-football", title: "Fantasy Football Data Platform & Decision Lab",
-    summary: "Built a dbt warehouse with SCD2 player history, incremental restatement, data contracts, and evaluation marts reconciled to versioned Python artifacts before publishing.",
-    detail: `Python produces predictions and evaluation artifacts; dbt builds tested facts and marts from statistics and artifacts; the warehouse implementation at b03b618 includes 26 models and 97 data tests, with local DuckDB development and MotherDuck transformation; the API and product expose those distinct provenance paths. The frozen-model evaluation measured ${relativeReduction(footballEvaluation).toFixed(1)}% lower MAE than its baseline across ${footballEvaluation.population}.`,
-    inspect: "Inspect the data-platform lineage, metric definition, dbt documentation, model card, and pinned evaluation artifact.",
+    focus: "Data contracts & migration",
+    proof: { lead: true, label: "Try the v2 dashboard", url: "https://fantasy-football-ai.vercel.app/performance#decision-policy" },
+    summary: "I moved a dashboard to a v2 dbt mart while keeping the v1 API available for existing clients and rollback.",
+    detail: `Python produces predictions and evaluation artifacts; dbt builds tested facts and marts. The warehouse tracks SCD2 player history and restates four periods on incremental runs. A separate frozen-model evaluation measured ${relativeReduction(footballEvaluation).toFixed(1)}% lower MAE than the causal trailing mean across ${footballEvaluation.population} in 2025.`,
+    inspect: "Switch between v2 and the legacy API with the same season and threshold. Check each export date before comparing results.",
     tech: ["SQL", "dbt", "MotherDuck", "DuckDB", "Python", "SCD2"],
     githubUrl: "https://github.com/cbratkovics/fantasy-football-ai", liveUrl: "https://fantasy-football-ai.vercel.app/data-platform", liveLabel: "Explore the data platform", metric: footballEvaluation,
     primaryAction: { label: "Explore the data platform", url: "https://fantasy-football-ai.vercel.app/data-platform" },
     secondaryAction: { label: "Trace a metric", url: "https://fantasy-football-ai.vercel.app/data-platform#trace" },
     narrative: {
-      decisionContext: "When is a projection sufficiently traceable to use as decision support?",
-      findingBasis: "Design conclusion", finding: "An evaluation metric is interpretable only when its population, window, model version, candidate, and aggregation rules stay aligned across the pipeline.",
-      whyItMatters: "A historical error reduction does not show that the product wins leagues, improves lineups, or captures every piece of pregame context.",
-      recommendation: "Inspect the metric definition, baseline, applicable population, and reconciliation before acting on a projection.", recommendationStatus: "Evidence-based interpretation",
-      validation: "Tested facts and reconciled marts provide an independent path alongside pinned model artifacts.",
+      decisionContext: "How can a dashboard adopt new metrics without breaking existing clients?",
+      findingBasis: "Observed implementation", finding: "All 2,624 rows matched on shared fields in the November 10, 2026 export. The dashboard now shows how often predictions fall within three PPR points and how often intervals contain actual scores.",
+      whyItMatters: "Each version reads a single release. Independent tests recompute both new rates from player outcomes and preserve nulls when no results are available.",
+      recommendation: "Block publication on contract drift. Keep the last verified release available.", recommendationStatus: "Documented decision",
+      validation: "The weekly job checks grain, field types, counts, nulls and values before publishing. A HOLD preserves earlier projections and reports the failed attempt separately.",
       limitations: "The 4.4909 versus 4.8046 PPR-point result is a frozen-model historical evaluation, not a rolling-origin result or prospectively published forecast."
     },
     evidence: [
+      { label: "Migration and rollback", url: "https://github.com/cbratkovics/fantasy-football-ai/blob/main/docs/adr/0035-policy-panel-migration.md" },
+      { label: "Verified export", url: "https://github.com/cbratkovics/fantasy-football-ai/blob/4f2505ba5cfece56a1108c6d93eae9b607e6782e/artifacts/marts/_export_manifest.json" },
+      { label: "Weekly status", url: "https://fantasy-football-ai.vercel.app/predictions" },
       { label: "Model card", url: "https://github.com/cbratkovics/fantasy-football-ai/blob/main/docs/MODEL_CARD.md" },
       { label: "dbt documentation", url: "https://cbratkovics.github.io/fantasy-football-ai/" },
       { label: "Pinned evaluation", url: footballEvaluation.sourceUrl }
@@ -246,7 +261,9 @@ export const projects: Project[] = [
   },
   {
     id: "nba-ml", title: "NBA Stat Predictor",
-    summary: "Built dbt evaluation marts that reconcile NBA player-game errors with published replay reports. A scheduled MotherDuck refresh exported the results to Hugging Face for the Vercel site.",
+    focus: "Evaluation & monitoring",
+    proof: { lead: true, label: "Check publication status", url: "https://nba-ai-ml.vercel.app/#publication" },
+    summary: "I reconciled model errors against historical replays in dbt and built separate freshness checks for nightly predictions and weekly evaluation exports.",
     detail: "I validated the warehouse on DuckDB. On November 29, 2026, the scheduled MotherDuck build completed without dbt warnings or errors and published 17 gold marts, 10 also available as JSON. The site reads exported files. Nightly predictions publish separately, so a successful warehouse refresh cannot establish slate freshness.",
     inspect: "Compare the warehouse run with the export manifest, then trace the replay back to the evaluation reports. The replay covered 22,075 of the 22,244 eligible holdout rows. Points MAE differed by +0.0021, within the 0.05 replay tolerance.",
     narrative: {
@@ -254,17 +271,18 @@ export const projects: Project[] = [
       findingBasis: "Measured evaluation",
       finding: "LightGBM lowered points MAE from 4.908 to 4.764 on the restricted 2025–26 holdout. The last-10 baseline won on points, rebounds and assists across the broader 26,031-row replay.",
       whyItMatters: "The holdout comparison required at least 10 observed minutes and both baselines available. Actual minutes are unknown before tip-off.",
-      recommendation: "Use the last-10 mean as the pregame benchmark. Evaluate any proposed replacement using eligibility rules available at prediction time.",
+      recommendation: "Use the last-10 mean for pregame decisions. The restricted test relied on minutes known only after the game.",
       recommendationStatus: "Evidence-based interpretation",
       limitations: "The replay measures historical performance. Weekly exports and current predictions have independent publication schedules."
     },
     tech: ["SQL", "dbt", "DuckDB", "MotherDuck", "Python", "LightGBM", "GitHub Actions"],
+    secondaryAction: { label: "Explore the replay", url: "https://nba-ai-ml.vercel.app/replay" },
     githubUrl: "https://github.com/cbratkovics/nba-ai-ml", liveUrl: "https://nba-ai-ml.vercel.app", liveLabel: "Project overview",
     evidence: [
       { label: "Warehouse run", url: "https://github.com/cbratkovics/nba-ai-ml/actions/runs/46278210438" },
       { label: "Export manifest", url: "https://huggingface.co/datasets/cbratkovics/nba-game-logs/resolve/c410bd32e6ffb18e8e87c4637087eb6f002d04a5/gold/_export_manifest.json" },
       { label: "dbt lineage", url: "https://cbratkovics.github.io/nba-ai-ml/" },
-      { label: "Replay", url: "https://nba-ai-ml.vercel.app/replay" },
+      { label: "Incident history", url: "https://github.com/cbratkovics/nba-ai-ml/blob/main/docs/PUBLICATION.md" },
       { label: "Agent brief", url: "https://nba-ai-ml.vercel.app/brief" },
       { label: "Reconciliation notes", url: "https://github.com/cbratkovics/nba-ai-ml/blob/main/docs/reconciliation.md" }
     ], featured: true
@@ -331,39 +349,39 @@ export const skills = {
 export const workStories: Array<{ id: string; title: string; narrative: DecisionNarrative }> = [
   { id: "reporting-modernization", title: "Five-source reporting modernization", narrative: {
     decisionContext: "How can five advertising-platform feeds support consistent reporting without erasing valid source rules?", ambiguity: "A shared schema can conceal differences in populations, timing, deduplication, and business definitions.",
-    findingBasis: "Design conclusion", finding: "A common schema does not automatically make different sources comparable.", whyItMatters: "Business users need to know which aligned measures are trustworthy, which exceptions remain, and which differences require clarification rather than another transformation.",
-    recommendation: "Compare aligned source and date populations using agreed definitions and traceable reconciliation before calling a discrepancy missing data—or matching totals complete validation.", recommendationStatus: "Documented decision",
-    contribution: "I built Snowflake/dbt source transformations, unified facts, Sigma-facing marts, inventory enrichment, source-specific deduplication, controlled backfills, and historical recovery.", validation: "Reusable checks expose source/date populations, calculations, and record-level exceptions for stakeholder review.", deliveredOutcome: "A maintainable foundation feeds production revenue reporting in Sigma.", limitations: "Source-specific rules remain explicit rather than being flattened into false comparability."
+    findingBasis: "Design conclusion", finding: "Revenue totals changed depending on whether a source reported gross or net amounts.", whyItMatters: "Business users need to know which aligned measures are trustworthy, which exceptions remain, and which differences require clarification rather than another transformation.",
+    recommendation: "Reconcile each source on its agreed revenue basis and trace remaining discrepancies to individual records.", recommendationStatus: "Documented decision",
+    contribution: "I built Snowflake/dbt source transformations, unified facts, Sigma-facing marts, inventory enrichment, source-specific deduplication, controlled backfills, and historical recovery.", validation: "I compared the same dates, inventory and markets across reports, then investigated remaining exceptions with stakeholders.", deliveredOutcome: "I built the Snowflake and dbt foundation for production revenue reporting across five advertising platforms in Sigma. After we reconciled monthly occupancy results, business stakeholders approved retiring the legacy report.", limitations: "The approval covered the monthly occupancy report. Daily reporting had a separate validation process."
   }},
   { id: "daily-occupancy", title: "Daily occupancy without double-counted capacity", narrative: {
     decisionContext: "What utilization ratio answers the requested question at the intended reporting grain?", ambiguity: "Activity categories may overlap, while physical capacity is shared and missing capacity must not be silently treated as zero.",
     findingBasis: "Design conclusion", finding: "Adding activity categories does not create capacity; repeating shared capacity across rows changes the meaning of utilization.", whyItMatters: "A denominator duplicated at a finer activity grain can produce an invalid rollup even when every row looks plausible.",
     recommendation: "Define grain and measurable population, aggregate only compatible components, and calculate the ratio with the denominator appropriate to that question.", recommendationStatus: "Documented decision",
-    contribution: "I built the SSP components and integration; a collaborating data engineer owns the shared-capacity and charted components.", validation: "Checks cover documented measurable populations and detailed and aggregate grains.", deliveredOutcome: "Completed programmatic occupancy and buy-type components were built and validated for their documented grains.", limitations: "Not every numerator is additive across overlapping categories, and this does not claim every report was deployed or adopted."
+    contribution: "I built the SSP components and integration; a collaborating data engineer owns the shared-capacity and charted components.", validation: "Checks cover documented measurable populations and detailed and aggregate grains.", deliveredOutcome: "I built and validated daily programmatic occupancy models that count shared capacity once when activity is split across buy types.", limitations: "Activity categories can overlap, so some totals require separate calculations."
   }},
   { id: "advertiser-mappings", title: "Reviewable advertiser mappings", narrative: {
     decisionContext: "Which external advertisers can be linked to internal accounts without hiding uncertain identity?", ambiguity: "Names vary, and higher match coverage can introduce false attribution.",
     findingBasis: "Design conclusion", finding: "Receiving a match is not the same as establishing a correct identity.", whyItMatters: "Exact-name matches can still be ambiguous, while similarity scores and coverage are not calibrated accuracy.",
     recommendation: "Use supported matching rules, retain method and review information, and route suspicious or ambiguous candidates for human review before consequential attribution.", recommendationStatus: "Documented decision",
-    contribution: "In the earlier BI role, I built Python/SQL normalization, exact and fuzzy matching, confidence tiers, and review exceptions.", validation: "Retained scores, tiers, methods, and exceptions keep review status visible.", deliveredOutcome: "External advertiser data was connected to internal reporting with uncertain candidates inspectable."
+    contribution: "In the earlier BI role, I built Python/SQL normalization, exact and fuzzy matching, confidence tiers, and review exceptions.", validation: "Retained scores, tiers, methods, and exceptions keep review status visible.", deliveredOutcome: "I connected external advertiser records to internal accounts in Python and SQL, preserving match scores and routing ambiguous names to review."
   }},
   { id: "applied-modeling", title: "Applied modeling for retention and inventory decisions", narrative: {
     decisionContext: "Which accounts or inventory warrant closer attention, comparison, or follow-up?", ambiguity: "Risk prediction, customer grouping, inventory performance, and intervention effects are different questions.",
     findingBasis: "Design conclusion", finding: "Distinct business questions require distinct analytical outputs rather than one model presented as a complete decision system.", whyItMatters: "A score or segment can prioritize investigation but does not establish a causal driver or the effect of an intervention.",
     recommendation: "Use outputs as structured prioritization inputs, and evaluate risk prediction, segmentation, peer comparison, and intervention effects separately.", recommendationStatus: "Evidence-based interpretation",
-    contribution: "I developed advertiser churn-risk models and K-means segmentation separately from inventory-utilization and revenue-per-unit regressions, then added peer comparisons.", validation: "Outputs were checked against business-defined criteria as decision support.", deliveredOutcome: "Implemented analytical views for retention priorities, customer groups, inventory gaps, and peer comparison.", limitations: "No retention lift, revenue recovery, recurring adoption, or completed intervention experiment is attributed."
+    contribution: "I developed advertiser churn-risk models and K-means segmentation separately from inventory-utilization and revenue-per-unit regressions, then added peer comparisons.", validation: "Outputs were checked against business-defined criteria as decision support.", deliveredOutcome: "I built churn-risk models and customer segments to prioritize retention reviews. Separate inventory models highlighted performance gaps against comparable markets.", limitations: "Measuring retention lift would require evaluating the interventions separately."
   }},
   { id: "operational-ai", title: "Reliable inputs for AI-assisted communications", narrative: {
     decisionContext: "Where should diagnosis begin when generated business communications become invalid?", ambiguity: "A visible output failure can originate in the interface, prompt, application, or upstream business data.",
     findingBasis: "Observed implementation", finding: "The incident's failing dependency was stale source views, not a problem requiring a prompt or interface workaround.", whyItMatters: "Generated language cannot compensate for stale or incorrect business inputs.",
     recommendation: "Check source freshness and business-data correctness during diagnosis, then validate output after correcting the dependency.", recommendationStatus: "Evidence-based interpretation",
-    contribution: "I supported application delivery, traced the incident, coordinated the source correction with the data team, and validated restored data and output.", validation: "Output was checked after the cross-team source correction.", deliveredOutcome: "Editable executive communications were delivered and the affected output was restored.", limitations: "This operating recommendation is not a claim that automated freshness monitoring was implemented or that I owned the entire platform."
+    contribution: "I supported application delivery, traced the incident, coordinated the source correction with the data team, and validated restored data and output.", validation: "Output was checked after the cross-team source correction.", deliveredOutcome: "I traced invalid executive communications to stale source views. I worked with the data team on the correction and verified the restored output.", limitations: "This operating recommendation is not a claim that automated freshness monitoring was implemented or that I owned the entire platform."
   }}
 ];
 
 export const deliveryHighlights = [
   { icon: "calendar", value: "7+ years", label: "Enterprise analytics", description: "Reliable reporting foundations, reusable models, and maintainable business-facing data products" },
-  { icon: "sources", value: "5 platforms", label: "Revenue reporting", description: "Source-specific data modeled in Snowflake/dbt for Sigma-facing production marts" },
+  { icon: "sources", value: "5 platforms", label: "Revenue reporting", description: "Five advertising feeds reconciled in Snowflake and dbt for production Sigma reporting" },
   { icon: "target", value: "Decision support", label: "Retention and inventory", description: "Models, segments, mappings, and peer comparisons built for distinct analytical questions" },
   { icon: "recovery", value: "Validated delivery", label: "Applied AI", description: "Editable executive communications delivered, with source and output validation during recovery" }
 ] as const;

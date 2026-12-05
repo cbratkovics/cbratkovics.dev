@@ -15,6 +15,8 @@ const path = "/projects/ev-charging-data-unified-schema";
 export const metadata: Metadata = caseStudyMetadata({ title, description, path });
 
 const links: EvidenceLink[] = [
+  { label: "Replacement tests", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/main/tests/test_dbt_gold.py", icon: ExternalLink },
+  { label: "Monthly builds", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema/actions/workflows/full-build.yml", icon: ExternalLink },
   { label: "Repository", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema", icon: Github },
   { label: "dbt docs and lineage", href: "https://cbratkovics.github.io/ev-charging-data-unified-schema/", icon: ExternalLink },
   { label: "Findings", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/main/docs/FINDINGS.md", icon: ExternalLink },
@@ -30,12 +32,12 @@ export default function EvChargingCaseStudy() {
         <header className="max-w-4xl mb-14">
           <p className="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-4">Independent project · Analytics engineering / Data quality</p>
           <h1 className="text-4xl md:text-6xl font-bold text-white">EV Charging Data: Unified Schema</h1>
-          <p className="text-xl md:text-2xl text-gray-200 leading-relaxed mt-6"><strong>Three public datasets in three incompatible shapes, conformed into one tested dbt schema, with every number traceable to evidence.</strong></p>
+          <p className="text-xl md:text-2xl text-gray-200 leading-relaxed mt-6"><strong>I reconciled three incompatible datasets in one dbt model and tested whether corrections could leave stale sessions in monthly reporting.</strong></p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <ProjectAction action={decisionLabs.evCharging} primary />
             <p className="flex-1 min-w-[min(100%,16rem)] text-gray-200">{decisionLabs.evCharging.prompt}</p>
           </div>
-          <p className="text-cyan-300 font-semibold mt-5">As of v0.1.0</p>
+          <p className="text-cyan-300 font-semibold mt-5">Benchmark results · As of v0.1.0</p>
           <div className="mt-6"><EvidenceLinks links={links} /></div>
         </header>
 
@@ -57,20 +59,23 @@ export default function EvChargingCaseStudy() {
           <Section title="Three decisions that shaped it">
             <h3>Define the metric intentionally</h3><p>Utilization is a ratio, and ratios can’t be averaged across days. Every rollup sums the used minutes and the available minutes separately, then divides once. A test proves that the averaged version gives a different answer on this data.</p>
             <h3>Treat inferred capacity as a bound, not a fact</h3><ul><li>Port counts are the larger of two lower bounds: published connector IDs, and the concurrency a station reaches on at least five separate days.</li><li>Because ports can only be undercounted, the published utilization is an upper bound.</li><li>I publish the range across denominator definitions, not a single number:<ul><li>Boulder’s connected-time utilization is 11.4% under the production definition, and ranges from 10.5% to 12.4% across all of them.</li><li>The UK figure ranges from 8.7% to 11.4%.</li></ul></li></ul>
-            <h3>Make incremental loads provably correct</h3><ul><li>A re-delivered file can change a value that is part of a session’s identity.</li><li>A row-by-row merge would count that session twice.</li><li>The session fact therefore replaces a whole source whenever any of its files change.</li><li>A test shows that a late re-delivery, with one changed value and one vanished row, produces the same result as a full rebuild.</li></ul>
+            <h3>Remove stale sessions even when the replacement is empty</h3>
+            <p>A correction can change a session key. If every row fails validation, dbt has no incoming key to delete. Old sessions could keep contributing energy to monthly reports.</p>
+            <p>I compare filenames, hashes and accepted counts in both directions and replace changed sources as a unit. The <a className="text-cyan-300 underline" href="https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/main/docs/adr/0017-empty-source-replacement.md">updated replacement logic</a> removes a retired or fully quarantined source inside the fact transaction. A failed download preserves the last good delivery.</p>
+            <p>Regression tests compare the incremental result with a full rebuild after a correction, complete quarantine or source retirement. Changes to transformation logic with unchanged inputs still require a full refresh.</p>
           </Section>
 
           <Section title="What the data said">
             <p>Utilization figures are within-source only; the sources differ in operator, place, and period and are not compared.</p>
             <div className="space-y-6 mt-6">
-              <FindingBlock title="Idle time is large, but most of it blocks nobody" why={<p>The smaller number is a ceiling on idle time at full inferred occupancy. It does not measure waiting demand, recovered revenue, or the effect of an idle fee.</p>} recommendation={<ul><li>Do not recommend a system-wide idle fee from the headline idle share.</li><li>Quote the full-occupancy figure as “up to,” and use it only to prioritize late-morning-to-mid-afternoon investigation at multi-port stations.</li><li>Validate actual port inventory and collect queue or turned-away-driver evidence before claiming constrained demand or choosing an intervention.</li></ul>}><ul><li>In Boulder, 45.1% of connected time is idle after charging ends.</li><li>Only up to 12.4% of connected time is idle while every inferred port was occupied.</li><li>That is up to 28% of the idle total.</li></ul></FindingBlock>
+              <FindingBlock title="Full occupancy narrows the case for an idle fee" why={<p>The smaller number is a ceiling on idle time at full inferred occupancy. It does not measure waiting demand, recovered revenue, or the effect of an idle fee.</p>} recommendation={<ul><li>Do not recommend a system-wide idle fee from the headline idle share.</li><li>Quote the full-occupancy figure as “up to,” and use it only to prioritize late-morning-to-mid-afternoon investigation at multi-port stations.</li><li>Validate actual port inventory and collect queue or turned-away-driver evidence before claiming constrained demand or choosing an intervention.</li></ul>}><ul><li>In Boulder, 45.1% of connected time is idle after charging ends.</li><li>Only up to 12.4% of connected time is idle while every inferred port was occupied.</li><li>That is up to 28% of the idle total.</li></ul></FindingBlock>
               <FindingBlock title="A publisher’s stated rule didn’t describe its own exclusions" why={<p>The publisher’s stated explanation does not fully describe the contents of the excluded file.</p>} recommendation={<p>Treat the publisher’s split as a label, keep every row, and apply one explicit rule of your own.</p>}><p>The UK publisher says it excluded zero-energy and very short sessions. Of the 48,619 rows in its excluded file:</p><ul><li>20,699 meet that rule.</li><li>17,677 are ordinary sessions excluded for unstated reasons.</li><li>9,258 are duplicates of events moved to another release.</li></ul></FindingBlock>
             </div>
           </Section>
 
           <Section title="Where the data proved the plan wrong"><ul><li><strong>Daylight-saving resolution:</strong> I assumed the database resolved ambiguous daylight-saving times to the first occurrence. An empirical test showed it uses the second.</li><li><strong>A phantom port:</strong> rounding a session end by up to thirty seconds created a port that did not exist at a single-port station. I caught it because two reports disagreed.</li><li><strong>A false reproducibility claim:</strong> after release, a reproducibility claim turned out to be false for two tables, because a non-deterministic pick was choosing station attributes. It now uses a majority rule with a tie-break, and a test that compares two independent builds byte for byte.</li></ul></Section>
 
-          <Section title="How it was built"><p>The project was AI-assisted, using Claude Code. It worked under a written brief with phase-gated review, which means I approved or amended every phase. The brief and sixteen decision records are in the repository.</p><p>It is an independent project on open data and contains no employer code, data, or business rules.</p><p><strong>Stack:</strong> Python, SQL, dbt-core, DuckDB, pytest, GitHub Actions, GitHub Pages.</p><div className="mt-7"><EvidenceLinks links={links} /></div></Section>
+          <Section title="How it was built"><p>The project was AI-assisted, using Claude Code. It worked under a written brief with phase-gated review, which means I approved or amended every phase. The repository includes the <a className="text-cyan-300 underline" href="https://github.com/cbratkovics/ev-charging-data-unified-schema/tree/main/docs/adr">architecture decision records</a>.</p><p>It is an independent project on open data and contains no employer code, data, or business rules.</p><p><strong>Stack:</strong> Python, SQL, dbt-core, DuckDB, pytest, GitHub Actions, GitHub Pages.</p><div className="mt-7"><EvidenceLinks links={links} /></div></Section>
         </div>
       </article>
     </main>

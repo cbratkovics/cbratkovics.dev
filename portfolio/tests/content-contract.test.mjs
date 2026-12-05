@@ -246,11 +246,24 @@ test("skills and professional attribution preserve engineering scope", () => {
   assert.match(content, /I built the SSP components and integration; a collaborating data engineer owns the shared-capacity and charted components/);
   assert.match(content, /not a claim that automated freshness monitoring was implemented/);
   const nba = sliceBetween('id: "nba-ml"', 'id: "sql-genius"');
-  assert.match(nba, /locally validated on DuckDB/);
+  assert.match(nba, /validated the warehouse on DuckDB/);
+  assert.match(nba, /scheduled MotherDuck build/);
+  assert.match(nba, /Nightly predictions publish separately/);
+  assert.doesNotMatch(nba, /not established|nba-ai-ml\/blob\/master/);
   assert.match(nba, /both baselines available/);
-  assert.match(nba, /last-10 baseline wins across the broader replay population/);
-  assert.match(nba, /Post-game minutes eligibility is not pregame knowledge/);
+  assert.match(nba, /last-10 baseline won on points, rebounds and assists across the broader 26,031-row replay/);
+  assert.match(nba, /Actual minutes are unknown before tip-off/);
   const ev = sliceBetween('id: "ev-charging-unified-schema"', 'id: "entity-resolution"');
   assert.match(ev, /within-source only/);
   assert.match(ev, /does not measure waiting demand, recovered revenue, or the effect of an idle fee/);
+});
+
+test("NBA publication claims link to a specific run and immutable export", async () => {
+  const readme = await read("../../README.md");
+  const nba = sliceBetween('id: "nba-ml"', 'id: "sql-genius"');
+  for (const entry of [nba, readme.split("\n").find(line => line.startsWith("| [NBA Stat Predictor]"))]) {
+    assert.ok(entry.includes("https://github.com/cbratkovics/nba-ai-ml/actions/runs/46278210438"));
+    assert.ok(entry.includes("https://huggingface.co/datasets/cbratkovics/nba-game-logs/resolve/c410bd32e6ffb18e8e87c4637087eb6f002d04a5/gold/_export_manifest.json"));
+    assert.doesNotMatch(entry, /MotherDuck deployment is not established/);
+  }
 });

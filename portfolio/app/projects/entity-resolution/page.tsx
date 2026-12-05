@@ -16,6 +16,7 @@ const artifactsUrl = "https://github.com/cbratkovics/entity-resolution/tree/f50d
 export const metadata: Metadata = caseStudyMetadata({ title, description, path });
 
 const links: EvidenceLink[] = [
+  { label: "Adjudicate a disagreement", href: "https://cbratkovics.github.io/entity-resolution/lab/#/adjudicate", icon: ExternalLink },
   { label: "Repository", href: "https://github.com/cbratkovics/entity-resolution", icon: Github },
   { label: "Results site", href: "https://cbratkovics.github.io/entity-resolution/", icon: ExternalLink },
   { label: "Findings", href: "https://github.com/cbratkovics/entity-resolution/blob/main/docs/FINDINGS.md", icon: ExternalLink },
@@ -32,12 +33,12 @@ export default function EntityResolutionCaseStudy() {
         <header className="max-w-4xl mb-14">
           <p className="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-4">Independent project | Data integration & record linkage</p>
           <h1 className="text-4xl md:text-6xl font-bold text-white">Entity Resolution: Rules vs. Calibrated Classifier</h1>
-          <p className="text-xl md:text-2xl text-gray-200 leading-relaxed mt-6"><strong>Reviewable Python integration and dbt/DuckDB reporting. Three methods, one labelled truth set, and evidence for the precision, recall, and review tradeoff.</strong></p>
+          <p className="text-xl md:text-2xl text-gray-200 leading-relaxed mt-6"><strong>Three methods, one labelled truth set. The classifier reduced review volume at the cost of missed links. I built a workflow to resolve disputed matches before export.</strong></p>
           <div className="mt-6 flex flex-wrap items-center gap-4">
             <ProjectAction action={decisionLabs.entityResolution} primary />
             <p className="flex-1 min-w-[min(100%,16rem)] text-gray-200">{decisionLabs.entityResolution.prompt}</p>
           </div>
-          <p className="text-cyan-300 font-semibold mt-5">As of v0.1.0</p>
+          <p className="text-cyan-300 font-semibold mt-5">Benchmark results · As of v0.1.0</p>
           <p className="text-gray-300 mt-2">Every figure on this page resolves to a <a href={artifactsUrl} target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline decoration-cyan-300/40 underline-offset-4 hover:text-white">committed artifact at v0.1.0<span className="sr-only"> (opens in a new tab)</span></a>.</p>
           <div className="mt-6"><EvidenceLinks links={links} /></div>
         </header>
@@ -48,6 +49,12 @@ export default function EntityResolutionCaseStudy() {
             <p>MusicBrainz and Discogs both catalogue albums independently, and MusicBrainz editors have linked 242,542 of its 2,324,821 album-type release groups to their Discogs masters. Those links are the labelled truth. Both datasets are CC0, so the whole thing is reproducible.</p>
             <p>Why it is hard:</p>
             <ul><li><strong>Titles</strong> differ by punctuation, edition, and language.</li><li><strong>Artist credits</strong> vary, various-artists compilations especially.</li><li><strong>One-to-many links</strong> exist in both directions: rare, but real.</li><li><strong>Most MusicBrainz records have no Discogs link at all</strong>, and an unlinked record is not evidence of a non-match.</li></ul>
+          </Section>
+
+          <Section title="How a disputed link reaches the export">
+            <p>After the benchmark, I added a local review workflow. The browser checks two review histories against the same snapshot, scenario and candidate evidence. Even agreement requires an explicit ruling before a link can enter the mapping.</p>
+            <p>Try a simulated disagreement. Choose a separate adjudicator alias, explain the ruling and export the approved links. Reopen the case with a reason. The link leaves the next export and the review bundle retains the history.</p>
+            <p>Aliases are self-reported. The simulation demonstrates the <a className="text-cyan-300 underline" href="https://github.com/cbratkovics/entity-resolution/blob/main/docs/ADJUDICATION.md">review controls</a>. It provides no new ground truth or measured reviewer performance.</p>
           </Section>
 
           <Section title="What I built">
@@ -71,14 +78,14 @@ export default function EntityResolutionCaseStudy() {
 
           <Section title="What the data said">
             <div className="space-y-6">
-              <FindingBlock title="The rules baseline was the better single method" why={<p>A learned model is not automatically an upgrade. Here its measurable contribution was calibrated confidence and a review queue about a quarter the size, bought with lower recall, at different tier thresholds.</p>} recommendation={<ul><li>Keep the rules baseline as the reference method.</li><li>Switch to the classifier only if reviewer hours are the binding cost and you accept the recall you give up.</li><li>Do not compare the queues as if recall were equal.</li></ul>}><ul><li>On the test fold at auto-accept, rules scored precision 0.9946, recall 0.931, F1 0.962.</li><li>The calibrated classifier scored precision 0.9993, recall 0.850, F1 0.919.</li><li>Review queues: 25,076 records for rules, 6,016 for the classifier.</li></ul></FindingBlock>
+              <FindingBlock title="The rules baseline was the better single method" why={<p>A learned model is not automatically an upgrade. Here its measurable contribution was calibrated confidence and a review queue about a quarter the size, bought with lower recall, at different tier thresholds.</p>} recommendation={<ul><li>Keep the rules baseline as the reference method.</li><li>Switch to the classifier only if reviewer hours are the binding cost and you accept the recall you give up.</li><li>Do not compare the queues as if recall were equal.</li></ul>}><ul><li>On labelled records in the test fold at auto-accept, rules scored precision 0.9946, recall 0.931, F1 0.962.</li><li>The calibrated classifier scored precision 0.9993, recall 0.850, F1 0.919.</li><li>Across the full test fold, rules queued 25,076 records and the classifier queued 6,016. That is a 76% smaller queue at different thresholds. Review time was not measured.</li></ul></FindingBlock>
               <FindingBlock title="Coverage is not accuracy" why={<p>In production matching, this is exactly the population a high match rate is built from. Without labels, a rising coverage number tells you nothing about false attribution.</p>} recommendation={<p>Report verified and unverified accepts as separate numbers, and treat the unverified share as review backlog, not as wins.</p>}><p>The rules method auto-accepted 4,501 MusicBrainz records that have no Discogs link. Those are unverified, and they appear in coverage counts only, never in precision, recall, or F1.</p></FindingBlock>
             </div>
           </Section>
 
           <Section title="Where the data proved the plan wrong"><ul><li><strong>Various-artists credits:</strong> the first feature version treated “Various Artists” credits as ordinary artist names and mismatched compilations. Canonicalising them to one token (ADR 0004, feature version 0.2.0) fixed it, and the earlier stages were re-run with sample membership and counts unchanged.</li><li><strong>The candidate cap has a price:</strong> the per-record cap of 200 dropped 240 truth pairs. They are counted in the blocking report rather than absorbed into “recall”.</li><li><strong>Calibration was still overconfident:</strong> the classifier’s pair-level probabilities were calibrated, but decision-level confidence, the probability of the <em>chosen</em> candidate, remained overconfident because selecting the maximum inflates it. The findings name this rather than smoothing it over.</li><li><strong>The hosted runner couldn’t hold the data:</strong> the planned full-build CI workflow was replaced by a verify-only workflow after measuring the data peak.</li></ul></Section>
 
-          <Section title="How it was built"><p>The project was AI-assisted, using Claude Code under a written brief with phase-gated review, which means I approved or amended every phase. The brief and its decision records (ADR 0001 to 0005) are in the repository.</p><p>Independent project on CC0 data; MIT licence; no employer code, data, or business rules.</p><p><strong>Stack:</strong> Python, SQL, scikit-learn, dbt-core, DuckDB, uv, pytest, GitHub Actions, GitHub Pages.</p><div className="mt-7"><EvidenceLinks links={links} /></div></Section>
+          <Section title="How it was built"><p>The project was AI-assisted, using Claude Code under a written brief with phase-gated review, which means I approved or amended every phase. The repository includes the <a className="text-cyan-300 underline" href="https://github.com/cbratkovics/entity-resolution/tree/main/docs/adr">architecture decision records</a>.</p><p>Independent project on CC0 data; MIT licence; no employer code, data, or business rules.</p><p><strong>Stack:</strong> Python, SQL, scikit-learn, dbt-core, DuckDB, uv, pytest, GitHub Actions, GitHub Pages.</p><div className="mt-7"><EvidenceLinks links={links} /></div></Section>
         </div>
       </article>
     </main>

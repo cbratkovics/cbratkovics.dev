@@ -129,3 +129,33 @@ test("each Decision Lab is the first action on its card and in its case study", 
     }
   }
 });
+
+test("outcomes, tradeoffs and actions appear before expandable evidence", async () => {
+  const home = await (await fetch(`http://127.0.0.1:${port}/`)).text();
+  const articles = home.match(/<article\b[^>]*>[\s\S]*?<\/article>/g);
+  for (const [id, ...terms] of [
+    ["reporting-modernization", "five advertising platforms", "approved retiring the legacy report"],
+    ["daily-occupancy", "count shared capacity once"],
+    ["ev-charging-unified-schema", "440,575", "full rebuild", "12.4%", "tests/test_dbt_gold.py"],
+    ["entity-resolution", "6,016", "25,076", "0.931", "0.850", "lab/#/adjudicate"],
+    ["fantasy-football", "v1 API", "2,624", "November 10, 2026", "performance#decision-policy", "data-platform#trace"],
+    ["nba-ml", "26,031", "after the game", "vercel.app/#publication", "vercel.app/replay"],
+  ]) {
+    const article = articles.find(item => item.includes(`id="${id}"`));
+    assert.ok(article, id);
+    const [summary, evidence] = article.split("<details");
+    assert.ok(evidence, id);
+    for (const term of terms) assert.ok(summary.includes(term), `${id} missing ${term}`);
+  }
+});
+
+test("case studies distinguish benchmark results from subsequent engineering", async () => {
+  for (const [slug, ...terms] of [
+    ["ev-charging-data-unified-schema", "0017-empty-source-replacement.md", "failed download", "full rebuild", "tests/test_dbt_gold.py"],
+    ["entity-resolution", "lab/#/adjudicate", "explicit ruling", "self-reported", "review bundle", "ADJUDICATION.md"],
+  ]) {
+    const html = await (await fetch(`http://127.0.0.1:${port}/projects/${slug}`)).text();
+    for (const term of ["Benchmark results", "tree/main/docs/adr", ...terms]) assert.ok(html.includes(term), term);
+    assert.doesNotMatch(html, /sixteen decision records|ADR 0001 to 0005/);
+  }
+});

@@ -246,21 +246,27 @@ export const projects: Project[] = [
   },
   {
     id: "nba-ml", title: "NBA Stat Predictor",
-    summary: "Built and validated dbt/DuckDB evaluation marts, reconciling row counts and aggregate error metrics from player-game residuals against versioned season-replay artifacts.",
-    detail: "The warehouse is locally validated on DuckDB; a completed MotherDuck build, pushed gold exports, and routine nightly warehouse operation are not established by committed run evidence. The LightGBM holdout artifact reports 4.764 points MAE versus a 4.908 last-10 baseline for 22,244 eligible 2025–26 player-games (at least 10 observed minutes with both baselines available). MAE improves about 2–3% in that restricted cohort; the last-10 baseline wins across the broader replay population. Post-game minutes eligibility is not pregame knowledge.",
-    inspect: "Inspect cohort-aware metrics, replay reconciliation, and the read-only tool-grounded brief. Published replay differences are +0.0021 points, +0.0008 rebounds, and +0.0010 assists against a 0.05 tolerance; the restricted replay and holdout cohorts have different eligibility rules.",
+    summary: "Built dbt evaluation marts that reconcile NBA player-game errors with published replay reports. A scheduled MotherDuck refresh exported the results to Hugging Face for the Vercel site.",
+    detail: "I validated the warehouse on DuckDB. On November 29, 2026, the scheduled MotherDuck build completed without dbt warnings or errors and published 17 gold marts, 10 also available as JSON. The site reads exported files. Nightly predictions publish separately, so a successful warehouse refresh cannot establish slate freshness.",
+    inspect: "Compare the warehouse run with the export manifest, then trace the replay back to the evaluation reports. The replay covered 22,075 of the 22,244 eligible holdout rows. Points MAE differed by +0.0021, within the 0.05 replay tolerance.",
     narrative: {
-      decisionContext: "Does a favorable restricted-cohort score justify the model for the full pregame population?", findingBasis: "Measured evaluation",
-      finding: "The restricted eligible cohort improves on its baseline, while the distinct all-replay population does not.", whyItMatters: "Post-game minutes eligibility is unavailable at the pregame decision point, so mixing populations can reverse the recommendation.",
-      recommendation: "Compare like-for-like populations using decision-time information, and prefer the supported baseline where the comparison does not justify the model.", recommendationStatus: "Evidence-based interpretation",
-      limitations: "This is a conclusion about the scoped evaluations, not every target or possible model."
+      decisionContext: "Does a lower holdout error justify using the model before tip-off?",
+      findingBasis: "Measured evaluation",
+      finding: "LightGBM lowered points MAE from 4.908 to 4.764 on the restricted 2025–26 holdout. The last-10 baseline won on points, rebounds and assists across the broader 26,031-row replay.",
+      whyItMatters: "The holdout comparison required at least 10 observed minutes and both baselines available. Actual minutes are unknown before tip-off.",
+      recommendation: "Use the last-10 mean as the pregame benchmark. Evaluate any proposed replacement using eligibility rules available at prediction time.",
+      recommendationStatus: "Evidence-based interpretation",
+      limitations: "The replay measures historical performance. Weekly exports and current predictions have independent publication schedules."
     },
-    tech: ["SQL", "dbt", "DuckDB", "Python", "LightGBM", "GitHub Actions"],
+    tech: ["SQL", "dbt", "DuckDB", "MotherDuck", "Python", "LightGBM", "GitHub Actions"],
     githubUrl: "https://github.com/cbratkovics/nba-ai-ml", liveUrl: "https://nba-ai-ml.vercel.app", liveLabel: "Project overview",
     evidence: [
+      { label: "Warehouse run", url: "https://github.com/cbratkovics/nba-ai-ml/actions/runs/46278210438" },
+      { label: "Export manifest", url: "https://huggingface.co/datasets/cbratkovics/nba-game-logs/resolve/c410bd32e6ffb18e8e87c4637087eb6f002d04a5/gold/_export_manifest.json" },
+      { label: "dbt lineage", url: "https://cbratkovics.github.io/nba-ai-ml/" },
       { label: "Replay", url: "https://nba-ai-ml.vercel.app/replay" },
       { label: "Agent brief", url: "https://nba-ai-ml.vercel.app/brief" },
-      { label: "Reconciliation notes", url: "https://github.com/cbratkovics/nba-ai-ml/blob/master/docs/reconciliation.md" }
+      { label: "Reconciliation notes", url: "https://github.com/cbratkovics/nba-ai-ml/blob/main/docs/reconciliation.md" }
     ], featured: true
   },
   {

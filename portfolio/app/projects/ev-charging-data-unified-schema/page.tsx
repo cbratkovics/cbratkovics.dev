@@ -1,3 +1,5 @@
+import ProjectAction from "@/components/ProjectAction";
+import { decisionLabs } from "@/data/projects";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Github } from "lucide-react";
@@ -29,6 +31,10 @@ export default function EvChargingCaseStudy() {
           <p className="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-4">Independent project · Analytics engineering / Data quality</p>
           <h1 className="text-4xl md:text-6xl font-bold text-white">EV Charging Data: Unified Schema</h1>
           <p className="text-xl md:text-2xl text-gray-200 leading-relaxed mt-6"><strong>Three public datasets in three incompatible shapes, conformed into one tested dbt schema, with every number traceable to evidence.</strong></p>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <ProjectAction action={decisionLabs.evCharging} primary />
+            <p className="flex-1 min-w-[min(100%,16rem)] text-gray-200">{decisionLabs.evCharging.prompt}</p>
+          </div>
           <p className="text-cyan-300 font-semibold mt-5">As of v0.1.0</p>
           <div className="mt-6"><EvidenceLinks links={links} /></div>
         </header>

@@ -1,3 +1,5 @@
+import ProjectAction from "@/components/ProjectAction";
+import { decisionLabs } from "@/data/projects";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, Github } from "lucide-react";
@@ -31,6 +33,10 @@ export default function EntityResolutionCaseStudy() {
           <p className="text-cyan-400 text-sm font-semibold uppercase tracking-widest mb-4">Independent project | Data integration & record linkage</p>
           <h1 className="text-4xl md:text-6xl font-bold text-white">Entity Resolution: Rules vs. Calibrated Classifier</h1>
           <p className="text-xl md:text-2xl text-gray-200 leading-relaxed mt-6"><strong>Reviewable Python integration and dbt/DuckDB reporting. Three methods, one labelled truth set, and evidence for the precision, recall, and review tradeoff.</strong></p>
+          <div className="mt-6 flex flex-wrap items-center gap-4">
+            <ProjectAction action={decisionLabs.entityResolution} primary />
+            <p className="flex-1 min-w-[min(100%,16rem)] text-gray-200">{decisionLabs.entityResolution.prompt}</p>
+          </div>
           <p className="text-cyan-300 font-semibold mt-5">As of v0.1.0</p>
           <p className="text-gray-300 mt-2">Every figure on this page resolves to a <a href={artifactsUrl} target="_blank" rel="noopener noreferrer" className="text-cyan-300 underline decoration-cyan-300/40 underline-offset-4 hover:text-white">committed artifact at v0.1.0<span className="sr-only"> (opens in a new tab)</span></a>.</p>
           <div className="mt-6"><EvidenceLinks links={links} /></div>

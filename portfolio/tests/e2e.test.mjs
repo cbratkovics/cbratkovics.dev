@@ -6,7 +6,7 @@ const port = 3210;
 let server;
 
 test.before(async () => {
-  server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-p", String(port)], { stdio: "ignore" });
+  server = spawn(process.execPath, ["node_modules/next/dist/bin/next", "start", "-H", "127.0.0.1", "-p", String(port)], { stdio: "ignore" });
   for (let attempt = 0; attempt < 40; attempt++) {
     try { if ((await fetch(`http://127.0.0.1:${port}`)).ok) return; } catch {}
     await new Promise((resolve) => setTimeout(resolve, 250));
@@ -108,4 +108,24 @@ test("initial HTML keeps the role, metadata, employment, and skill hierarchy ali
   const bytes = Buffer.from(await image.arrayBuffer());
   assert.equal(bytes.readUInt32BE(16), 1200);
   assert.equal(bytes.readUInt32BE(20), 630);
+});
+
+test("each Decision Lab is the first action on its card and in its case study", async () => {
+  const home = await (await fetch(`http://127.0.0.1:${port}/`)).text();
+  for (const [slug, name] of [["ev-charging-data-unified-schema", "EV Charging"], ["entity-resolution", "Entity Resolution"]]) {
+    const path = `/projects/${slug}`;
+    const root = `https://cbratkovics.github.io/${slug}/`;
+    const card = home.match(/<article\b[^>]*>[\s\S]*?<\/article>/g).find(item => item.includes(`href="${path}"`));
+    assert.ok(card, name);
+    const page = await (await fetch(`http://127.0.0.1:${port}${path}`)).text();
+    const header = page.split("<article")[1].split("</header>")[0];
+    for (const section of [card, header]) {
+      const first = section.match(/<a\b[^>]*>[\s\S]*?<\/a>/)?.[0] ?? "";
+      assert.ok(first.includes(`href="${root}lab/"`), name);
+      assert.ok(first.includes(`Open ${name} Decision Lab`), name);
+      assert.match(first, /target="_blank" rel="noopener noreferrer"/);
+      assert.ok(section.includes(`href="${root}"`), "Keep the supporting site available");
+      assert.ok(section.includes(`href="https://github.com/cbratkovics/${slug}"`));
+    }
+  }
 });

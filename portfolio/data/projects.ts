@@ -61,7 +61,7 @@ export interface Project {
   liveUrl?: string;
   liveLabel?: string;
   evidence?: { label: string; url: string }[];
-  primaryAction?: { label: string; url: string };
+  primaryAction?: { label: string; url: string; prompt?: string };
   secondaryAction?: { label: string; url: string };
   narrative: DecisionNarrative;
   metric?: QuantitativeEvidence;
@@ -157,6 +157,19 @@ const entityResolutionCitations: ArtifactCitation[] = [
   entityResolutionArtifact("One-to-many links", "artifacts/truth_audit.json", "in_sample.one_to_many_a") // 465; one_to_many_b = 792
 ];
 
+export const decisionLabs = {
+  evCharging: {
+    label: "Open EV Charging Decision Lab",
+    url: "https://cbratkovics.github.io/ev-charging-data-unified-schema/lab/",
+    prompt: "Compare port capacity assumptions and see how much idle time falls at full inferred occupancy in Boulder."
+  },
+  entityResolution: {
+    label: "Open Entity Resolution Decision Lab",
+    url: "https://cbratkovics.github.io/entity-resolution/lab/",
+    prompt: "Compare precision, recall and review volume, then inspect a record flagged for review."
+  },
+} as const;
+
 export const projects: Project[] = [
   {
     id: "ev-charging-unified-schema", title: "EV Charging Data: Unified Schema",
@@ -165,8 +178,8 @@ export const projects: Project[] = [
     inspect: "Inspect the source contracts, bronze-to-gold lineage, quarantine, reconciliation, claim artifacts, and the bounded findings and recommendations.",
     tech: ["dbt", "DuckDB", "SQL", "Python", "Data Quality", "Reconciliation"],
     githubUrl: "https://github.com/cbratkovics/ev-charging-data-unified-schema",
-    primaryAction: { label: "Read case study", url: "/projects/ev-charging-data-unified-schema" },
-    secondaryAction: { label: "Explore dbt lineage", url: "https://cbratkovics.github.io/ev-charging-data-unified-schema/" },
+    primaryAction: decisionLabs.evCharging,
+    secondaryAction: { label: "Read case study", url: "/projects/ev-charging-data-unified-schema" },
     narrative: {
       decisionContext: "How can incompatible public charging feeds support defensible, reproducible utilization decisions?",
       findingBasis: "Measured evaluation",
@@ -189,8 +202,8 @@ export const projects: Project[] = [
     inspect: "The blocking report (pair completeness before and after the per-record cap), the per-method evaluation artifacts, the tier semantics, the committed test-fold mapping table, the five decision records, and the number checker that verifies every cited figure.",
     tech: ["Python", "scikit-learn", "dbt", "DuckDB", "Record linkage", "Calibration"],
     githubUrl: "https://github.com/cbratkovics/entity-resolution",
-    primaryAction: { label: "Read case study", url: "/projects/entity-resolution" },
-    secondaryAction: { label: "Explore the results site", url: "https://cbratkovics.github.io/entity-resolution/" },
+    primaryAction: decisionLabs.entityResolution,
+    secondaryAction: { label: "Read case study", url: "/projects/entity-resolution" },
     narrative: {
       decisionContext: "When does a learned matcher earn its place over a well-designed rules baseline?",
       findingBasis: "Measured evaluation",

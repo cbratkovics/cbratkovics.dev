@@ -11,7 +11,7 @@ const textExtensions = new Set([".css", ".html", ".js", ".json", ".jsx", ".md", 
 
 // Expressions are assembled so the publication checker can inspect its own source.
 export const preparationRules = [
-  { id: "interview-preparation", expression: new RegExp(`\\binterview(?:er|ing)?\\s+(?:${["prep", "preparation", "answers?", "narratives?", "talking points?"].join("|")})`, "i") },
+  { id: "interview-preparation", expression: new RegExp(`\\binterview(?:er|ing)?\\s+(?:${["prep", "preparation", "answers?", "narratives?", "stor(?:y|ies)", "talking points?"].join("|")})`, "i") },
   { id: "structured-response-coaching", expression: new RegExp(`\\b${["ST", "AR"].join("")}[- ](?:answers?|responses?|stories?)\\b`, "i") },
   { id: "profile-tailoring", expression: new RegExp(`\\b(?:tailor|rewrite|optimi[sz]e|align)\\s+(?:your\\s+|the\\s+)?(?:r[ée]sum[ée]|CV|LinkedIn)(?:\\s+(?:profile|bullets?|copy))?\\b`, "i") },
   { id: "interviewer-talking-points", expression: new RegExp(`\\b(?:say|tell|explain)\\s+(?:this\\s+)?to\\s+(?:an?\\s+|the\\s+)?interviewer\\b`, "i") },
@@ -19,7 +19,7 @@ export const preparationRules = [
   { id: "recruiting-talking-points", expression: new RegExp(`\\b(?:recruiter|recruiting)\\s+(?:script|talking points?|pitch)\\b`, "i") },
 ];
 
-export const suspiciousDocumentName = new RegExp(`(?:^|/)(?:alignment[-_ ]notes|interview[-_ ](?:prep|notes)|career[-_ ]coaching|(?:r[ée]sum[ée]|linkedin)[-_ ](?:alignment|notes|guidance))(?:\\.[^/]*)?$`, "i");
+export const suspiciousDocumentName = /(?:^|\/)(?:(?:alignment[-_ ]notes|interview[-_ ](?:prep|notes|stories)|career[-_ ](?:coaching|record).*|(?:r[ée]sum[ée]|linkedin)[-_ ](?:alignment|notes|guidance))(?:\.[^/]*)?|r[ée]sum[ée](?:\.mdx?|(?:[-_ ][^/]*)?\.(?:pdf|docx?|txt)))$/i;
 
 export function scanText(contents) {
   const findings = [];

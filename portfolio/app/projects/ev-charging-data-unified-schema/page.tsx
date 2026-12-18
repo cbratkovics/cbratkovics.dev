@@ -19,6 +19,7 @@ const links: EvidenceLink[] = [
   { label: "Monthly builds", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema/actions/workflows/full-build.yml", icon: ExternalLink },
   { label: "Repository", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema", icon: Github },
   { label: "dbt docs and lineage", href: "https://cbratkovics.github.io/ev-charging-data-unified-schema/", icon: ExternalLink },
+  { label: "UK exclusion counts", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/aca13913777a06894c30b594ad3af4bf0b9168e2/artifacts/findings/findings-20260920T194023Z.json", icon: ExternalLink },
   { label: "Findings", href: "https://github.com/cbratkovics/ev-charging-data-unified-schema/blob/main/docs/FINDINGS.md", icon: ExternalLink },
 ];
 
@@ -57,7 +58,7 @@ export default function EvChargingCaseStudy() {
           </Section>
 
           <Section title="Three decisions that shaped it">
-            <h3>Define the metric intentionally</h3><p>Utilization is a ratio, and ratios can’t be averaged across days. Every rollup sums the used minutes and the available minutes separately, then divides once. A test proves that the averaged version gives a different answer on this data.</p>
+            <h3>Define the metric intentionally</h3><p>A simple average gives each day the same weight even when available port-minutes differ. I divide total used minutes by total available minutes. A test with unequal daily capacities shows when the two calculations disagree.</p>
             <h3>Treat inferred capacity as a bound, not a fact</h3><ul><li>Port counts are the larger of two lower bounds: published connector IDs, and the concurrency a station reaches on at least five separate days.</li><li>Because ports can only be undercounted, the published utilization is an upper bound.</li><li>I publish the range across denominator definitions, not a single number:<ul><li>Boulder’s connected-time utilization is 11.4% under the production definition, and ranges from 10.5% to 12.4% across all of them.</li><li>The UK figure ranges from 8.7% to 11.4%.</li></ul></li></ul>
             <h3>Remove stale sessions even when the replacement is empty</h3>
             <p>A correction can change a session key. If every row fails validation, dbt has no incoming key to delete. Old sessions could keep contributing energy to monthly reports.</p>
@@ -69,7 +70,7 @@ export default function EvChargingCaseStudy() {
             <p>Utilization figures are within-source only; the sources differ in operator, place, and period and are not compared.</p>
             <div className="space-y-6 mt-6">
               <FindingBlock title="Full occupancy narrows the case for an idle fee" why={<p>The smaller number is a ceiling on idle time at full inferred occupancy. It does not measure waiting demand, recovered revenue, or the effect of an idle fee.</p>} recommendation={<ul><li>Do not recommend a system-wide idle fee from the headline idle share.</li><li>Quote the full-occupancy figure as “up to,” and use it only to prioritize late-morning-to-mid-afternoon investigation at multi-port stations.</li><li>Validate actual port inventory and collect queue or turned-away-driver evidence before claiming constrained demand or choosing an intervention.</li></ul>}><ul><li>In Boulder, 45.1% of connected time is idle after charging ends.</li><li>Only up to 12.4% of connected time is idle while every inferred port was occupied.</li><li>That is up to 28% of the idle total.</li></ul></FindingBlock>
-              <FindingBlock title="A publisher’s stated rule didn’t describe its own exclusions" why={<p>The publisher’s stated explanation does not fully describe the contents of the excluded file.</p>} recommendation={<p>Treat the publisher’s split as a label, keep every row, and apply one explicit rule of your own.</p>}><p>The UK publisher says it excluded zero-energy and very short sessions. Of the 48,619 rows in its excluded file:</p><ul><li>20,699 meet that rule.</li><li>17,677 are ordinary sessions excluded for unstated reasons.</li><li>9,258 are duplicates of events moved to another release.</li></ul></FindingBlock>
+              <FindingBlock title="A publisher’s stated rule didn’t describe its own exclusions" why={<p>The publisher’s stated explanation does not fully describe the contents of the excluded file.</p>} recommendation={<p>Treat the publisher’s split as a label, keep every row, and apply one explicit rule of your own.</p>}><p>The UK publisher flagged sessions with zero energy or a plug-in time of three minutes or less. I reconciled all 48,619 rows in its exclusions file.</p><ul><li>My pipeline accepted 21,098 rows that met the stated exclusion rule.</li><li>It accepted another 17,677 rows that fell outside that rule. The publisher gave no further reason for excluding them.</li><li>It quarantined 9,844 rows, including 9,258 duplicates of events in the fast-charger file.</li></ul></FindingBlock>
             </div>
           </Section>
 

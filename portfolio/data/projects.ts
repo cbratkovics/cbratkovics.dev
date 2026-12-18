@@ -132,6 +132,9 @@ const entityResolutionArtifact = (figure: string, artifact: string, key: string)
 // Verified on 2026-09-24 against the v0.1.0 artifacts. Card and case-study figures round the cited values.
 const entityResolutionCitations: ArtifactCitation[] = [
   entityResolutionArtifact("482,514", "artifacts/manifest.json", "counts.musicbrainz.sampled"),
+  entityResolutionArtifact("481,860", "artifacts/manifest.json", "counts.discogs.sampled"),
+  entityResolutionArtifact("0.897", "artifacts/eval_rules_v1.json", "metrics.recall_overall"),
+  entityResolutionArtifact("0.819", "artifacts/eval_learned_v1.json", "metrics.recall_overall"),
   entityResolutionArtifact("241,752", "artifacts/blocking_report.json", "pair_completeness.truth_pairs"),
   entityResolutionArtifact("96.3%", "artifacts/blocking_report.json", "pair_completeness.union"),
   entityResolutionArtifact("96.2%", "artifacts/blocking_report.json", "pair_completeness.after_cap"),
@@ -151,7 +154,7 @@ const entityResolutionCitations: ArtifactCitation[] = [
   entityResolutionArtifact("13.8 GiB", "artifacts/manifest.json", "runtime.data_dir_bytes_peak"),
   entityResolutionArtifact("242,542", "artifacts/profile/musicbrainz.json", "truth.a_records_with_link_by_primary_type.Album"),
   entityResolutionArtifact("2,324,821", "artifacts/profile/musicbrainz.json", "records.albums"),
-  entityResolutionArtifact("overconfident", "artifacts/eval_learned_v1.json", "metrics.calibration.decision_level.ece"),
+  entityResolutionArtifact("underconfident", "artifacts/eval_learned_v1.json", "metrics.calibration.decision_level.bins"),
   entityResolutionArtifact("five keys", "artifacts/blocking_report.json", "keys"), // five entries
   entityResolutionArtifact("Three methods", "artifacts/manifest.json", "methods"), // exact_v1, rules_v1, learned_v1
   entityResolutionArtifact("76%", "artifacts/eval_learned_v1.json", "metrics.ambiguity_rule.review_queue"), // 1 - 6,016 / 25,076
@@ -207,7 +210,7 @@ export const projects: Project[] = [
     focus: "Data quality & governance",
     proof: { label: "Adjudicate a disagreement", url: "https://cbratkovics.github.io/entity-resolution/lab/#/adjudicate" },
     summary: "I evaluated matches for 482,514 MusicBrainz release groups against Discogs and built a review workflow to resolve disagreements and reopen links.",
-    detail: "482,514 sampled MusicBrainz album release groups against all Discogs masters, with 241,752 in-scope truth pairs from MusicBrainz’s own Discogs links. Multi-key blocking retains 96.2% of truth pairs after a per-record cap of 200, leaving 7.6M candidate pairs. Three methods share one normaliser: an exact-match rule, a weighted-score rules baseline, and one scikit-learn classifier calibrated on a held-out fold. A dbt bronze/silver/gold warehouse on DuckDB carries the mapping; a CI number checker fails the build when any cited figure lacks a matching artifact key.",
+    detail: "I compared 482,514 sampled MusicBrainz album release groups with 481,860 sampled Discogs masters. MusicBrainz links supplied 241,752 in-scope truth pairs. Multi-key blocking retains 96.2% of truth pairs after a per-record cap of 200, leaving 7.6M candidate pairs. Three methods share one normaliser: an exact-match rule, a weighted-score rules baseline, and one scikit-learn classifier calibrated on a held-out fold. A dbt bronze/silver/gold warehouse on DuckDB carries the mapping; a CI number checker fails the build when any cited figure lacks a matching artifact key.",
     inspect: "Try the simulated disagreement. Approve a link, reopen it and check that it leaves the export while its history remains.",
     tech: ["Python", "scikit-learn", "dbt", "DuckDB", "Record linkage", "Calibration"],
     githubUrl: "https://github.com/cbratkovics/entity-resolution",
@@ -216,12 +219,12 @@ export const projects: Project[] = [
     narrative: {
       decisionContext: "When does a learned matcher earn its place over a well-designed rules baseline?",
       findingBasis: "Measured evaluation",
-      finding: "At different thresholds, the classifier queued 76% fewer records than rules across the test fold (6,016 vs. 25,076). Recall on labelled records fell from 0.931 to 0.850.",
-      whyItMatters: "On the labelled test fold, rules scored 0.962 F1. Auto-accept precision rose from 0.9946 to 0.9993 with the classifier. Unlinked records are unlabelled, so coverage is never reported as accuracy.",
+      finding: "At different thresholds, the classifier queued 76% fewer records than rules across the test fold (6,016 vs. 25,076). Among labelled records whose true match survived blocking, auto-accept recall fell from 0.931 to 0.850.",
+      whyItMatters: "Across the full labelled test fold, including matches lost during blocking, recall fell from 0.897 to 0.819. Rules scored 0.962 F1 using recall after blocking. Auto-accept precision rose from 0.9946 to 0.9993 with the classifier. Unlinked records are unlabelled, so coverage is never reported as accuracy.",
       recommendation: "Keep rules when missed links are costly. Consider the classifier when review capacity is limited.",
       recommendationStatus: "Evidence-based interpretation",
       validation: "The browser checks scenario, snapshot, evidence and review history. Reviewer aliases are self-reported. Rulings stay separate from benchmark labels and measured outcomes.",
-      limitations: "The full build is owner-run; its ~13.8 GiB data peak does not fit a hosted runner, so CI verifies committed artifacts only. The methods use different tier thresholds, so recall and coverage differ. The learned model’s decision-level calibration remains overconfident. The 4,501 unverified accepts from rules are excluded from every accuracy figure. All figures scoped to v0.1.0."
+      limitations: "The full build is owner-run; its ~13.8 GiB data peak does not fit a hosted runner, so CI verifies committed artifacts only. The methods use different tier thresholds, so recall and coverage differ. On labelled test records the classifier was underconfident about its top choices. The observed match rate exceeded the mean predicted probability in every populated bin. The 4,501 unverified accepts from rules are excluded from every accuracy figure. All figures scoped to v0.1.0."
     },
     evidence: [
       { label: "Review workflow", url: "https://github.com/cbratkovics/entity-resolution/blob/main/docs/ADJUDICATION.md" },

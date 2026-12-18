@@ -289,3 +289,30 @@ test("NBA publication claims link to a specific run and immutable export", async
     assert.doesNotMatch(entry, /MotherDuck deployment is not established/);
   }
 });
+
+test("UK published exclusions reconcile across mutually exclusive groups", async () => {
+  const page = await read("../app/projects/ev-charging-data-unified-schema/page.tsx");
+  // v0.1.0 findings, dft_anomalies_population. Moved events are a subset of quarantine.
+  const rows = page.match(/reconciled all ([\d,]+) rows.*?accepted ([\d,]+) rows.*?accepted another ([\d,]+) rows.*?quarantined ([\d,]+) rows, including ([\d,]+) duplicates/s);
+  assert.ok(rows);
+  const counts = rows.slice(1).map(value => Number(value.replaceAll(",", "")));
+  assert.deepEqual(counts, [48619, 21098, 17677, 9844, 9258]);
+  assert.equal(counts[0], counts[1] + counts[2] + counts[3]);
+  assert.match(page, /findings-20260920T194023Z\.json/);
+});
+
+test("entity resolution separates sampling, blocking and decision calibration", async () => {
+  const page = await read("../app/projects/entity-resolution/page.tsx");
+  const card = sliceBetween('id: "entity-resolution"', 'id: "fantasy-football"');
+  for (const copy of [page, card]) {
+    assert.match(copy, /481,860 sampled Discogs masters/);
+    assert.match(copy, /underconfident about its top choices/);
+    assert.match(copy, /0\.897.*0\.819/);
+    assert.doesNotMatch(copy, /all Discogs masters|overconfident|coverage would have equalled accuracy/i);
+  }
+  for (const copy of [page, card, await read("../../README.md")]) {
+    assert.match(copy, /true match survived blocking, [^.]*0\.931.*?0\.850/);
+  }
+  assert.match(content, /"counts.discogs.sampled"/);
+  assert.match(content, /"metrics.calibration.decision_level.bins"/);
+});

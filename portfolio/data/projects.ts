@@ -72,21 +72,22 @@ export interface Project {
   featured: boolean;
 }
 
-export interface ExperienceRole { id: string; title: string; company: string; period: string; summary: string; milestones: { label: string; text: string }[]; }
+export interface ExperienceRole { id: string; title: string; company: string; period: string; summary: string; milestones: { id?: string; label: string; text: string }[]; }
 export interface EducationEntry { credential: string; institution: string; date: string; detail?: string; }
 
 export const experience: ExperienceRole[] = [
   {
-    id: "senior-data-analyst", title: "Senior Data Analyst / Analytics Engineer", company: "OUTFRONT Media", period: "April 2022–Present",
-    summary: "Built Snowflake/dbt reporting foundations, reusable data models, and validated business metrics across advertising platforms, with additional work in predictive modeling and business-data-grounded AI applications.",
+    id: "senior-data-analyst", title: "Senior Data Analyst (Data Science / Analytics Engineering)", company: "OUTFRONT Media", period: "April 2022–Present",
+    summary: "I build data models and applications for reporting, planning and analysis. I work with business teams to define the numbers, test them against source records and decide when a new report is ready to use.",
     milestones: [
-      { label: "Production data foundation", text: "Built the Snowflake/dbt data foundation for production revenue reporting across five advertising platforms, integrating source-specific schemas, deduplication, data enrichments, and backfills into Sigma-facing marts." },
-      { label: "Reporting migration", text: "Migrated legacy reporting logic as layered source transformations, unified fact models, and Sigma-facing marts, preserving established business definitions through the data-platform migration." },
-      { label: "Daily occupancy modeling", text: "Built and validated daily programmatic occupancy and buy-type models; designed separate sales-activity and shared-capacity components to preserve metric meaning across detailed and aggregate reporting." },
-      { label: "Inventory modeling & peer analysis", text: "Implemented regression models for inventory utilization and revenue per unit; combined model outputs with cross-market peer comparisons to identify performance gaps and support yield-management analysis." },
-      { label: "Retention & segmentation", text: "Developed Python churn-risk models and K-means customer segmentation to identify advertiser-retention priorities and account-growth opportunities against business-defined targeting criteria." },
-      { label: "Generative AI delivery", text: "Delivered generative AI applications for editable executive financial communications; supported production troubleshooting and partnered with the data team on source-data and output validation." },
-      { label: "Cross-functional delivery", text: "Partnered with business stakeholders, vendors, and engineers on requirements, troubleshooting, user acceptance testing, and documentation to deliver maintainable data products at scale." }
+      { label: "Production reporting", text: "Unified five advertising platforms in Snowflake and dbt. I built source transformations, shared facts and reporting marts for Sigma, including deduplication and historical backfills." },
+      { label: "Finance application", text: "Built and deployed a Sigma application and dbt pipeline for financial planning data. Validated the production load against the source file and added snapshots to preserve history." },
+      { label: "Occupancy modeling", text: "Built daily programmatic occupancy models and tests, collaborated on direct sales models and integrated both. Business teams signed off on the daily and monthly reports." },
+      { label: "Reporting automation", text: "Automated a monthly pricing extract and scheduled delivery in Sigma. I compared the exports record by record across two years and found no metric differences." },
+      { label: "Pipeline operations", text: "Own and support an existing daily Airflow pipeline that loads source files into Snowflake and runs dbt. I investigate discrepancies and coordinate recovery with engineers and data providers." },
+      { label: "Advertiser entity resolution", text: "In 2025, I combined exact and fuzzy matching in SQL and Python, retained confidence scores and routed ambiguous advertiser names to human review." },
+      { id: "applied-modeling", label: "Applied modeling", text: "Prototyped churn-risk models and K-means segmentation to prioritize advertiser retention reviews. For inventory analysis, I combined regression models with peer comparisons across markets." },
+      { label: "Generative AI", text: "Built and supported a generative AI application that turns structured business data into editable executive communications. I worked with the data team to validate inputs and restore reliable output." }
     ]
   },
   {
@@ -95,7 +96,6 @@ export const experience: ExperienceRole[] = [
     milestones: [
       { label: "Python ETL & automation", text: "Automated recurring reporting with Python ETL, replacing manual data preparation with repeatable extraction, transformation, and reporting workflows." },
       { label: "Dimensional modeling & KPIs", text: "Designed fact and dimension tables and defined KPIs, creating reusable data structures for consistent executive reporting across business lines." },
-      { label: "Advertiser entity resolution", text: "Built Python/SQL entity-resolution workflows linking external advertisers to internal accounts through name normalization, exact and fuzzy matching, confidence tiers, and exceptions for human review." },
       { label: "Applied machine learning", text: "Authored and presented an applied machine-learning use case in 2021 for advertising-inventory optimization and customer-value projection with external data-science specialists." },
       { label: "Production release coordination", text: "Coordinated the transition of business reporting from development to production, aligning stakeholders on release sequencing and phased rollout options to minimize disruption to active users." }
     ]
@@ -244,7 +244,7 @@ export const projects: Project[] = [
     secondaryAction: { label: "Trace a metric", url: "https://fantasy-football-ai.vercel.app/data-platform#trace" },
     narrative: {
       decisionContext: "How can a dashboard adopt new metrics without breaking existing clients?",
-      findingBasis: "Observed implementation", finding: "All 2,624 rows matched on shared fields in the November 10, 2026 export. The dashboard now shows how often predictions fall within three PPR points and how often intervals contain actual scores.",
+      findingBasis: "Observed implementation", finding: "In the November 10, 2026 migration snapshot, all 2,624 rows matched on shared fields. The dashboard now shows how often predictions fall within three PPR points and how often intervals contain actual scores.",
       whyItMatters: "Each version reads a single release. Independent tests recompute both new rates from player outcomes and preserve nulls when no results are available.",
       recommendation: "Block publication on contract drift. Keep the last verified release available.", recommendationStatus: "Documented decision",
       validation: "The weekly job checks grain, field types, counts, nulls and values before publishing. A HOLD preserves earlier projections and reports the failed attempt separately.",
@@ -304,7 +304,7 @@ export const projects: Project[] = [
   },
   {
     id: "ai-chatbot", title: "AI Chat System | Multi-Provider LLM Gateway",
-    summary: "An observable FastAPI/Next.js gateway with SSE streaming, provider failover, exact and semantic response caching, structured errors, bounded requests, and per-request/session telemetry.",
+    summary: "The public site presents recorded evaluations. The FastAPI and Next.js gateway runs locally with streaming, provider failover, caching and request telemetry.",
     detail: "A scoped 2026-09-09 localhost run from a dirty working tree used an in-memory cache with configured embeddings: failover checks passed 10/10 and SSE checks passed 20/20. The 68-pair semantic-cache run measured 56.6% precision, 90.9% recall, and 23 false positives.",
     inspect: "Inspect the committed evaluation routines and presentation. The simulated primary failure occurred before its request; these checks are not a production SLA, real-timeout guarantee, or Redis-backed benchmark, and cache behavior is configuration-dependent.",
     narrative: {
@@ -314,7 +314,7 @@ export const projects: Project[] = [
       limitations: "The localhost, in-memory-cache run came from a dirty working tree and is not a production reliability or Redis benchmark."
     },
     tech: ["Python", "FastAPI", "Next.js", "SSE", "Caching", "Telemetry"],
-    githubUrl: "https://github.com/cbratkovics/chatbot-ai-system", liveUrl: "https://chatbot-ai-system.vercel.app", liveLabel: "Project demo",
+    githubUrl: "https://github.com/cbratkovics/chatbot-ai-system", liveUrl: "https://chatbot-ai-system.vercel.app", liveLabel: "View recorded evaluations",
     evidence: [
       { label: "System evaluations", url: "https://chatbot-ai-system.vercel.app/evals" },
       { label: "Committed benchmark", url: "https://github.com/cbratkovics/chatbot-ai-system/blob/main/evals/results/latest.md" }
@@ -348,40 +348,70 @@ export const skills = {
 
 export const workStories: Array<{ id: string; title: string; narrative: DecisionNarrative }> = [
   { id: "reporting-modernization", title: "Five-source reporting modernization", narrative: {
-    decisionContext: "How can five advertising-platform feeds support consistent reporting without erasing valid source rules?", ambiguity: "A shared schema can conceal differences in populations, timing, deduplication, and business definitions.",
-    findingBasis: "Design conclusion", finding: "Revenue totals changed depending on whether a source reported gross or net amounts.", whyItMatters: "Business users need to know which aligned measures are trustworthy, which exceptions remain, and which differences require clarification rather than another transformation.",
-    recommendation: "Reconcile each source on its agreed revenue basis and trace remaining discrepancies to individual records.", recommendationStatus: "Documented decision",
-    contribution: "I built Snowflake/dbt source transformations, unified facts, Sigma-facing marts, inventory enrichment, source-specific deduplication, controlled backfills, and historical recovery.", validation: "I compared the same dates, inventory and markets across reports, then investigated remaining exceptions with stakeholders.", deliveredOutcome: "I built the Snowflake and dbt foundation for production revenue reporting across five advertising platforms in Sigma. After we reconciled monthly occupancy results, business stakeholders approved retiring the legacy report.", limitations: "The approval covered the monthly occupancy report. Daily reporting had a separate validation process."
+    decisionContext: "How can five advertising platforms feed one report?",
+    ambiguity: "Two sources can use the same field name for different measures.",
+    contribution: "I built the source transformations, shared facts and reporting marts. I kept each platform’s file selection and deduplication rules in its source model.",
+    validation: "I compared equivalent reporting periods and populations, then traced differences back to source records.",
+    findingBasis: "Observed implementation", finding: "Comparing gross and net amounts can make a correct data load look incomplete.",
+    whyItMatters: "The revenue definition determines which totals can be compared.",
+    recommendation: "Agree on the revenue definition for each source before comparing totals across systems.", recommendationStatus: "Documented decision",
+    deliveredOutcome: "I brought five advertising platforms into one production revenue reporting workflow in Sigma. Snowflake and dbt models give each source a common structure while preserving its business rules."
+  }},
+  { id: "finance-inputs", title: "Validated uploads for Finance", narrative: {
+    decisionContext: "How can Finance submit revisions while protecting existing reports?",
+    ambiguity: "A file can load successfully even when its contents are incomplete.",
+    contribution: "I built the upload and review steps in Sigma, connected them to dbt models and added snapshots to retain prior versions.",
+    validation: "I tested invalid inputs, reconciled the production load to the file total and checked the downstream models.",
+    findingBasis: "Observed implementation", finding: "Checking both the individual records and the total catches different kinds of errors.",
+    whyItMatters: "Reviewers need to see which inputs need attention before saving a revision.",
+    recommendation: "Show actionable validation messages and require a matching control total before saving.", recommendationStatus: "Documented decision",
+    deliveredOutcome: "I built and deployed a self-service application for Finance to review planning data before saving it. The production load matched the source file to the cent."
   }},
   { id: "daily-occupancy", title: "Daily occupancy without double-counted capacity", narrative: {
-    decisionContext: "What utilization ratio answers the requested question at the intended reporting grain?", ambiguity: "Activity categories may overlap, while physical capacity is shared and missing capacity must not be silently treated as zero.",
-    findingBasis: "Design conclusion", finding: "Adding activity categories does not create capacity; repeating shared capacity across rows changes the meaning of utilization.", whyItMatters: "A denominator duplicated at a finer activity grain can produce an invalid rollup even when every row looks plausible.",
-    recommendation: "Define grain and measurable population, aggregate only compatible components, and calculate the ratio with the denominator appropriate to that question.", recommendationStatus: "Documented decision",
-    contribution: "I built the SSP components and integration; a collaborating data engineer owns the shared-capacity and charted components.", validation: "Checks cover documented measurable populations and detailed and aggregate grains.", deliveredOutcome: "I built and validated daily programmatic occupancy models that count shared capacity once when activity is split across buy types.", limitations: "Activity categories can overlap, so some totals require separate calculations."
+    decisionContext: "How should a daily utilization measure roll up across sales channels?",
+    ambiguity: "Several sales records can share one unit of physical capacity.",
+    contribution: "I built the programmatic models and tests, collaborated on direct sales models and integrated the two into daily reporting.",
+    validation: "I checked individual units and aggregated totals, tested missing data separately from zero and reconciled monthly results with business users.",
+    findingBasis: "Design conclusion", finding: "Averaging daily percentages gives each day equal weight even when the available capacity varies.",
+    whyItMatters: "A denominator repeated across sales records distorts utilization.",
+    recommendation: "Sum sold activity and available capacity separately, then divide at the requested reporting level.", recommendationStatus: "Documented decision",
+    deliveredOutcome: "I integrated direct and programmatic sales into daily models that count shared capacity once. Business users signed off on daily and monthly occupancy reporting and approved retiring the legacy monthly report."
   }},
-  { id: "advertiser-mappings", title: "Reviewable advertiser mappings", narrative: {
-    decisionContext: "Which external advertisers can be linked to internal accounts without hiding uncertain identity?", ambiguity: "Names vary, and higher match coverage can introduce false attribution.",
-    findingBasis: "Design conclusion", finding: "Receiving a match is not the same as establishing a correct identity.", whyItMatters: "Exact-name matches can still be ambiguous, while similarity scores and coverage are not calibrated accuracy.",
-    recommendation: "Use supported matching rules, retain method and review information, and route suspicious or ambiguous candidates for human review before consequential attribution.", recommendationStatus: "Documented decision",
-    contribution: "In the earlier BI role, I built Python/SQL normalization, exact and fuzzy matching, confidence tiers, and review exceptions.", validation: "Retained scores, tiers, methods, and exceptions keep review status visible.", deliveredOutcome: "I connected external advertiser records to internal accounts in Python and SQL, preserving match scores and routing ambiguous names to review."
+  { id: "pricing-automation", title: "Automated monthly pricing reports", narrative: {
+    decisionContext: "When is a recurring extract ready to run without manual preparation?",
+    ambiguity: "A scheduled job can start on time while its inputs are still incomplete.",
+    contribution: "I built a dbt model and a readiness check that blocks processing when upstream data is incomplete. I scheduled delivery through Sigma.",
+    validation: "I independently rebuilt the earlier calculations and compared records, including missing values, across two years of exports.",
+    findingBasis: "Observed implementation", finding: "The automated output preserved the existing report’s measures at the level of individual records.",
+    whyItMatters: "Matching totals can hide errors that cancel each other out.",
+    recommendation: "Check readiness before processing and reconcile at the level where users consume the data.", recommendationStatus: "Documented decision",
+    deliveredOutcome: "I replaced a manual monthly pricing extract with a tested dbt model and scheduled Sigma delivery. Record-level comparisons across two years found no metric differences."
   }},
-  { id: "applied-modeling", title: "Applied modeling for retention and inventory decisions", narrative: {
-    decisionContext: "Which accounts or inventory warrant closer attention, comparison, or follow-up?", ambiguity: "Risk prediction, customer grouping, inventory performance, and intervention effects are different questions.",
-    findingBasis: "Design conclusion", finding: "Distinct business questions require distinct analytical outputs rather than one model presented as a complete decision system.", whyItMatters: "A score or segment can prioritize investigation but does not establish a causal driver or the effect of an intervention.",
-    recommendation: "Use outputs as structured prioritization inputs, and evaluate risk prediction, segmentation, peer comparison, and intervention effects separately.", recommendationStatus: "Evidence-based interpretation",
-    contribution: "I developed advertiser churn-risk models and K-means segmentation separately from inventory-utilization and revenue-per-unit regressions, then added peer comparisons.", validation: "Outputs were checked against business-defined criteria as decision support.", deliveredOutcome: "I built churn-risk models and customer segments to prioritize retention reviews. Separate inventory models highlighted performance gaps against comparable markets.", limitations: "Measuring retention lift would require evaluating the interventions separately."
+  { id: "advertiser-mappings", title: "Advertiser matching with human review", narrative: {
+    decisionContext: "Which advertiser records can be linked reliably?",
+    ambiguity: "A generic name can look like a strong match for several different businesses.",
+    contribution: "In 2025, I used SQL for exact matches and Python to standardize and compare unresolved names. I preserved the match method, score and review status.",
+    validation: "I reviewed ambiguous groupings and mismatched numbers in otherwise similar names.",
+    findingBasis: "Design conclusion", finding: "Match coverage tells us how many records received a link. Accuracy requires checking whether those links are correct.",
+    whyItMatters: "A false match can attribute activity to the wrong account.",
+    recommendation: "Keep the evidence for each match and route ambiguous links to a reviewer.", recommendationStatus: "Documented decision",
+    deliveredOutcome: "I linked external advertiser records to internal accounts with SQL and Python. Reviewers could inspect the match evidence and correct uncertain links."
   }},
   { id: "operational-ai", title: "Reliable inputs for AI-assisted communications", narrative: {
-    decisionContext: "Where should diagnosis begin when generated business communications become invalid?", ambiguity: "A visible output failure can originate in the interface, prompt, application, or upstream business data.",
-    findingBasis: "Observed implementation", finding: "The incident's failing dependency was stale source views, not a problem requiring a prompt or interface workaround.", whyItMatters: "Generated language cannot compensate for stale or incorrect business inputs.",
-    recommendation: "Check source freshness and business-data correctness during diagnosis, then validate output after correcting the dependency.", recommendationStatus: "Evidence-based interpretation",
-    contribution: "I supported application delivery, traced the incident, coordinated the source correction with the data team, and validated restored data and output.", validation: "Output was checked after the cross-team source correction.", deliveredOutcome: "I traced invalid executive communications to stale source views. I worked with the data team on the correction and verified the restored output.", limitations: "This operating recommendation is not a claim that automated freshness monitoring was implemented or that I owned the entire platform."
+    decisionContext: "How can reviewers check a generated draft against the underlying data?",
+    ambiguity: "A fluent summary can still misrepresent the figures it describes.",
+    contribution: "I built the application, Python integration and SQL inputs, and refined the drafts with business reviewers.",
+    validation: "I traced a reporting discrepancy through the application, coordinated the data correction and checked the restored output against the report.",
+    findingBasis: "Observed implementation", finding: "Checking the source data first narrowed the investigation and helped restore reliable drafts.",
+    whyItMatters: "Reviewers need an independent reference for the figures in a draft.",
+    recommendation: "Verify the input data and compare the generated text to the report before use.", recommendationStatus: "Evidence-based interpretation",
+    deliveredOutcome: "I built and supported a generative AI application that turns structured business data into editable executive communications. I worked with the data team to verify the figures during recovery."
   }}
 ];
 
 export const deliveryHighlights = [
-  { icon: "calendar", value: "7+ years", label: "Enterprise analytics", description: "Reliable reporting foundations, reusable models, and maintainable business-facing data products" },
-  { icon: "sources", value: "5 platforms", label: "Revenue reporting", description: "Five advertising feeds reconciled in Snowflake and dbt for production Sigma reporting" },
-  { icon: "target", value: "Decision support", label: "Retention and inventory", description: "Models, segments, mappings, and peer comparisons built for distinct analytical questions" },
-  { icon: "recovery", value: "Validated delivery", label: "Applied AI", description: "Editable executive communications delivered, with source and output validation during recovery" }
+  { icon: "calendar", value: "7+ years", label: "Enterprise analytics", description: "From business intelligence and Python automation to production data models and applications." },
+  { icon: "sources", value: "5 platforms", label: "Revenue reporting", description: "One reporting foundation in Snowflake, dbt and Sigma with source-specific validation." },
+  { icon: "target", value: "Reconciled", label: "Finance application", description: "The production load matched its source total to the cent." },
+  { icon: "recovery", value: "Automated", label: "Monthly pricing reports", description: "Scheduled delivery with readiness checks and record-level comparisons across two years." }
 ] as const;

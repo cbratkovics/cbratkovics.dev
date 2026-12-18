@@ -23,6 +23,12 @@ test("initial HTML exposes core content and native navigation", async () => {
     assert.ok(html.includes(`id=\"${id}\"`));
   }
   assert.ok(html.includes("<details"));
+  assert.ok(html.includes('id="applied-modeling"'));
+  const history = html.split('id="experience"')[1].split('id="skills"')[0];
+  const [senior, bi] = history.split("Business Intelligence Data Analyst");
+  assert.match(senior, /Advertiser entity resolution[\s\S]*In 2025/);
+  assert.ok(bi);
+  assert.doesNotMatch(bi, /Advertiser entity resolution|fuzzy matching/i);
   assert.ok(html.indexOf('id="work"') < html.indexOf('id="experience"'));
   assert.ok(html.indexOf('id="projects"') < html.indexOf('id="experience"'));
   assert.ok(html.indexOf('href="#projects"') < html.indexOf('href="#experience"'));
@@ -87,7 +93,7 @@ test("initial HTML keeps the role, metadata, employment, and skill hierarchy ali
   const headings = [...html.matchAll(/<h1\b[^>]*>([\s\S]*?)<\/h1>/g)];
   assert.equal(headings.length, 1);
   assert.equal(headings[0][1], "Analytics Engineer");
-  for (const text of ["Data Modeling, Quality &amp; Automation", "Reliable data. Better decisions.", "Applied Data Science &amp; AI", "SQL · dbt · Snowflake · Python · Sigma", "Senior Data Analyst / Analytics Engineer", "Business Intelligence Data Analyst", "April 2022–Present", "July 2019–April 2022"]) assert.ok(html.includes(text), `missing: ${text}`);
+  for (const text of ["Data Modeling, Quality &amp; Automation", "Reliable data. Better decisions.", "Applied Data Science &amp; AI", "SQL · dbt · Snowflake · Python · Sigma", "Senior Data Analyst (Data Science / Analytics Engineering)", "Business Intelligence Data Analyst", "April 2022–Present", "July 2019–April 2022"]) assert.ok(html.includes(text), `missing: ${text}`);
   assert.doesNotMatch(html, /(?:Data Scientist\s*[|·]\s*Analytics Engineer|Analytics Engineer\s*[|·]\s*Data Scientist)/i);
   const json = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
   assert.ok(json);
@@ -134,8 +140,12 @@ test("outcomes, tradeoffs and actions appear before expandable evidence", async 
   const home = await (await fetch(`http://127.0.0.1:${port}/`)).text();
   const articles = home.match(/<article\b[^>]*>[\s\S]*?<\/article>/g);
   for (const [id, ...terms] of [
-    ["reporting-modernization", "five advertising platforms", "approved retiring the legacy report"],
-    ["daily-occupancy", "count shared capacity once"],
+    ["reporting-modernization", "five advertising platforms", "production revenue reporting"],
+    ["finance-inputs", "deployed a self-service application", "to the cent"],
+    ["daily-occupancy", "count shared capacity once", "approved retiring the legacy monthly report"],
+    ["pricing-automation", "scheduled Sigma delivery", "no metric differences"],
+    ["advertiser-mappings", "SQL and Python", "uncertain links"],
+    ["operational-ai", "built and supported a generative AI application"],
     ["ev-charging-unified-schema", "440,575", "full rebuild", "12.4%", "tests/test_dbt_gold.py"],
     ["entity-resolution", "6,016", "25,076", "0.931", "0.850", "lab/#/adjudicate"],
     ["fantasy-football", "v1 API", "2,624", "November 10, 2026", "performance#decision-policy", "data-platform#trace"],

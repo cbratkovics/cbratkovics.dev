@@ -41,21 +41,22 @@ test("identity and exactly two approved employer roles remain canonical", () => 
   assert.match(content, /eyebrow: "7\+ years in enterprise analytics"/);
   assert.match(hero, /identity\.(?:name|headline|summary|eyebrow)/);
   assert.equal((content.match(/company: "OUTFRONT Media"/g) ?? []).length, 2);
-  assert.match(senior, /Senior Data Analyst \/ Analytics Engineer[\s\S]*April 2022–Present/);
+  assert.match(senior, /Senior Data Analyst \(Data Science \/ Analytics Engineering\)[\s\S]*April 2022–Present/);
   assert.match(bi, /Business Intelligence Data Analyst[\s\S]*July 2019–April 2022/);
 });
 
-test("senior role has seven approved ordered accomplishment areas", () => {
-  assert.equal((senior.match(/\{ label:/g) ?? []).length, 7);
-  ordered(senior, ["Production data foundation", "Reporting migration", "Daily occupancy modeling", "Inventory modeling & peer analysis", "Retention & segmentation", "Generative AI delivery", "Cross-functional delivery"]);
-  for (const term of ["five advertising platforms", "layered source transformations", "daily programmatic occupancy", "regression models", "churn-risk models", "K-means", "editable executive financial communications", "user acceptance testing"]) assert.ok(senior.includes(term));
-  assert.doesNotMatch(senior, /entity-resolution|Advertiser entity resolution|fuzzy matching/);
+test("senior role distinguishes production delivery, operational ownership and prototypes", () => {
+  assert.equal((senior.match(/label: "/g) ?? []).length, 8);
+  ordered(senior, ["Production reporting", "Finance application", "Occupancy modeling", "Reporting automation", "Pipeline operations", "Advertiser entity resolution", "Applied modeling", "Generative AI"]);
+  for (const term of ["five advertising platforms", "deployed a Sigma application", "daily programmatic occupancy", "existing daily Airflow pipeline", "In 2025", "exact and fuzzy matching", "Prototyped churn-risk models", "K-means", "regression models", "Built and supported a generative AI application"]) assert.ok(senior.includes(term), term);
+  assert.doesNotMatch(content, /earlier BI role|generative AI applications/i);
 });
 
-test("BI role has five distinct ordered accomplishments and owns entity resolution", () => {
-  assert.equal((bi.match(/\{ label:/g) ?? []).length, 5);
-  ordered(bi, ["Python ETL & automation", "Dimensional modeling & KPIs", "Advertiser entity resolution", "Applied machine learning", "Production release coordination"]);
-  for (const term of ["repeatable extraction, transformation, and reporting workflows", "fact and dimension tables", "exact and fuzzy matching", "exceptions for human review", "with external data-science specialists", "release sequencing", "phased rollout"]) assert.ok(bi.includes(term));
+test("BI role preserves reporting, automation and release experience", () => {
+  assert.equal((bi.match(/\{ label:/g) ?? []).length, 4);
+  ordered(bi, ["Python ETL & automation", "Dimensional modeling & KPIs", "Applied machine learning", "Production release coordination"]);
+  for (const term of ["repeatable extraction, transformation, and reporting workflows", "fact and dimension tables", "with external data-science specialists", "release sequencing", "phased rollout"]) assert.ok(bi.includes(term));
+  assert.doesNotMatch(bi, /entity[- ]resolution|fuzzy matching/i);
 });
 
 test("education is accurate, ordered, and separate from employment", () => {
@@ -113,11 +114,14 @@ test("publishable repository excludes private contact, career-status copy, and d
 test("publication rules detect preparation guidance without reproducing matched content", () => {
   const prohibitedExamples = [
     ["interview", " preparation"].join(""),
+    ["interview", " stories"].join(""),
     ["STAR", " answer"].join(""),
     ["tailor your", " resume"].join(""),
     ["recruiter", " talking points"].join(""),
   ];
   for (const example of prohibitedExamples) assert.ok(scanText(example).length > 0);
+  for (const file of ["RESUME.md", "career-record-private.pdf", "docs/interview_notes.txt", "docs/résumé.docx", "notes/Resume_2026.pdf"]) assert.match(file, suspiciousDocumentName);
+  for (const file of ["src/resume.ts", "docs/resume-processing.md", "docs/architecture.md"]) assert.doesNotMatch(file, suspiciousDocumentName);
   assert.match(["alignment", "notes.md"].join("-"), suspiciousDocumentName);
 });
 
@@ -132,10 +136,10 @@ test("publication rules preserve professional and technical language", () => {
 });
 
 test("decision narratives and stable anchors cover every card", () => {
-  assert.equal((content.match(/decisionContext:/g) ?? []).length, 13);
-  assert.equal((content.match(/findingBasis:/g) ?? []).length, 13); // interface plus twelve entries
-  assert.equal((content.match(/recommendationStatus:/g) ?? []).length, 13);
-  for (const id of ["reporting-modernization", "daily-occupancy", "advertiser-mappings", "applied-modeling", "operational-ai", "ev-charging-unified-schema", "entity-resolution", "fantasy-football", "sql-genius", "ai-chatbot", "nba-ml", "document-intelligence"]) assert.ok(content.includes(`id: "${id}"`));
+  assert.equal((content.match(/decisionContext:/g) ?? []).length, 14);
+  assert.equal((content.match(/findingBasis:/g) ?? []).length, 14); // interface plus thirteen entries
+  assert.equal((content.match(/recommendationStatus:/g) ?? []).length, 14);
+  for (const id of ["reporting-modernization", "finance-inputs", "daily-occupancy", "pricing-automation", "advertiser-mappings", "applied-modeling", "operational-ai", "ev-charging-unified-schema", "entity-resolution", "fantasy-football", "sql-genius", "ai-chatbot", "nba-ml", "document-intelligence"]) assert.ok(content.includes(`id: "${id}"`));
   assert.match(storiesComponent, /story\.narrative\.finding[\s\S]*story\.narrative\.recommendation/);
   assert.match(projectsComponent, /project\.narrative\.finding[\s\S]*project\.narrative\.recommendation/);
 });
@@ -169,35 +173,39 @@ test("entity resolution keeps labelled-fold hedges and every cited figure traces
 
 
 test("approved employment accomplishments retain their full wording and order", () => {
-  const actual = [...content.matchAll(/\{ label: "([^"]+)", text: "([^"]+)" \}/g)].map(([, label, text]) => [label, text]);
+  const actual = [...content.matchAll(/\{ (?:id: "[^"]+", )?label: "([^"]+)", text: "([^"]+)" \}/g)].map(([, label, text]) => [label, text]);
   assert.deepEqual(actual, [
     [
-      "Production data foundation",
-      "Built the Snowflake/dbt data foundation for production revenue reporting across five advertising platforms, integrating source-specific schemas, deduplication, data enrichments, and backfills into Sigma-facing marts."
+      "Production reporting",
+      "Unified five advertising platforms in Snowflake and dbt. I built source transformations, shared facts and reporting marts for Sigma, including deduplication and historical backfills."
     ],
     [
-      "Reporting migration",
-      "Migrated legacy reporting logic as layered source transformations, unified fact models, and Sigma-facing marts, preserving established business definitions through the data-platform migration."
+      "Finance application",
+      "Built and deployed a Sigma application and dbt pipeline for financial planning data. Validated the production load against the source file and added snapshots to preserve history."
     ],
     [
-      "Daily occupancy modeling",
-      "Built and validated daily programmatic occupancy and buy-type models; designed separate sales-activity and shared-capacity components to preserve metric meaning across detailed and aggregate reporting."
+      "Occupancy modeling",
+      "Built daily programmatic occupancy models and tests, collaborated on direct sales models and integrated both. Business teams signed off on the daily and monthly reports."
     ],
     [
-      "Inventory modeling & peer analysis",
-      "Implemented regression models for inventory utilization and revenue per unit; combined model outputs with cross-market peer comparisons to identify performance gaps and support yield-management analysis."
+      "Reporting automation",
+      "Automated a monthly pricing extract and scheduled delivery in Sigma. I compared the exports record by record across two years and found no metric differences."
     ],
     [
-      "Retention & segmentation",
-      "Developed Python churn-risk models and K-means customer segmentation to identify advertiser-retention priorities and account-growth opportunities against business-defined targeting criteria."
+      "Pipeline operations",
+      "Own and support an existing daily Airflow pipeline that loads source files into Snowflake and runs dbt. I investigate discrepancies and coordinate recovery with engineers and data providers."
     ],
     [
-      "Generative AI delivery",
-      "Delivered generative AI applications for editable executive financial communications; supported production troubleshooting and partnered with the data team on source-data and output validation."
+      "Advertiser entity resolution",
+      "In 2025, I combined exact and fuzzy matching in SQL and Python, retained confidence scores and routed ambiguous advertiser names to human review."
     ],
     [
-      "Cross-functional delivery",
-      "Partnered with business stakeholders, vendors, and engineers on requirements, troubleshooting, user acceptance testing, and documentation to deliver maintainable data products at scale."
+      "Applied modeling",
+      "Prototyped churn-risk models and K-means segmentation to prioritize advertiser retention reviews. For inventory analysis, I combined regression models with peer comparisons across markets."
+    ],
+    [
+      "Generative AI",
+      "Built and supported a generative AI application that turns structured business data into editable executive communications. I worked with the data team to validate inputs and restore reliable output."
     ],
     [
       "Python ETL & automation",
@@ -208,10 +216,6 @@ test("approved employment accomplishments retain their full wording and order", 
       "Designed fact and dimension tables and defined KPIs, creating reusable data structures for consistent executive reporting across business lines."
     ],
     [
-      "Advertiser entity resolution",
-      "Built Python/SQL entity-resolution workflows linking external advertisers to internal accounts through name normalization, exact and fuzzy matching, confidence tiers, and exceptions for human review."
-    ],
-    [
       "Applied machine learning",
       "Authored and presented an applied machine-learning use case in 2021 for advertising-inventory optimization and customer-value projection with external data-science specialists."
     ],
@@ -220,6 +224,23 @@ test("approved employment accomplishments retain their full wording and order", 
       "Coordinated the transition of business reporting from development to production, aligning stakeholders on release sequencing and phased rollout options to minimize disruption to active users."
     ]
   ]);
+});
+
+test("professional examples stay scoped to public outcomes across the site and README", async () => {
+  const stories = sliceBetween("export const workStories", "export const deliveryHighlights");
+  const readme = await read("../../README.md");
+  const ids = ["reporting-modernization", "finance-inputs", "daily-occupancy", "pricing-automation", "advertiser-mappings", "operational-ai"];
+  ordered(stories, ids);
+  ordered(readme, ids.map(id => "#" + id));
+  assert.equal((stories.match(/deliveredOutcome:/g) ?? []).length, ids.length);
+  const finance = sliceBetween('id: "finance-inputs"', 'id: "daily-occupancy"');
+  assert.match(finance, /deployed a self-service application/);
+  assert.doesNotMatch(finance, /adopted|hours saved|signed off/i);
+  for (const copy of [stories, senior, readme.split("Professional case studies describe")[0]]) {
+    assert.doesNotMatch(copy, /\b[A-Z]{2,8}-\d{3,}\b|\b\d{1,3}(?:,\d{3})+\b|\$\d|\d+(?:\.\d+)?%|https?:\/\/[^\s]+\.atlassian\.net/i);
+  }
+  assert.match(content, /migration snapshot, all 2,624/);
+  assert.match(content, /The public site presents recorded evaluations/);
 });
 
 test("engineering identity and supporting expertise stay distinct across entry points", async () => {
@@ -243,8 +264,9 @@ test("engineering identity and supporting expertise stay distinct across entry p
 test("skills and professional attribution preserve engineering scope", () => {
   ordered(content.slice(content.indexOf("export const skills")), ["Core analytics engineering", "Data modeling & reliability", "Platforms & development", "Applied data science", "Applied AI & applications"]);
   for (const term of ["Data contracts", "Incremental processing", "SCD2", "Airflow", "Snowflake Notebooks", "A/B testing analysis"]) assert.ok(content.includes(term));
-  assert.match(content, /I built the SSP components and integration; a collaborating data engineer owns the shared-capacity and charted components/);
-  assert.match(content, /not a claim that automated freshness monitoring was implemented/);
+  assert.match(content, /I built the programmatic models and tests, collaborated on direct sales models/);
+  assert.match(content, /I built the application, Python integration and SQL inputs/);
+  assert.doesNotMatch(content, /implemented automated freshness monitoring/i);
   const nba = sliceBetween('id: "nba-ml"', 'id: "sql-genius"');
   assert.match(nba, /validated the warehouse on DuckDB/);
   assert.match(nba, /scheduled MotherDuck build/);
